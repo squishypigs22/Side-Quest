@@ -288,7 +288,7 @@ async function loadDS26(){
  if(!Array.isArray(parsed)||parsed.length!==263)throw new Error("DS26 schedule data is incomplete");
  ds26Tasks=parsed;ds26Ready=true;
 }
-window.setCollegeTab=function(tab){window.collegeTab=["schedule","calendar"].includes(tab)?tab:"schedule";try{render()}catch(err){console.error("College tab render failed",err);toast("Could not open that College section. Try again.")}};
+window.setCollegeTab=function(tab){window.collegeTab=["schedule","calendar"].includes(tab)?tab:"calendar";try{render()}catch(err){console.error("College tab render failed",err);toast("Could not open that College section. Try again.")}};
 function collegeDashboard(){
  if(!ds26Ready)return '<div class="college-shell"><div class="page-head"><div class="eyebrow">CONFETTI · DS26 · 2026-2027</div><h1>College</h1><p>Loading your college planner.</p></div><div class="college-loading"><span class="college-spinner"></span><strong>Loading your planner</strong><small>Your saved completion records are safe.</small></div></div>';
  const p=data.collegeProgress||(data.collegeProgress={});
@@ -303,7 +303,7 @@ function collegeDashboard(){
  const nextTask=upcoming[0]||null;
  const activeWeek=nextTask?nextTask[4]:null;
  const weekTasks=activeWeek===null?[]:assignments.filter(t=>t[4]===activeWeek).sort((a,b)=>a[3].localeCompare(b[3]));
- const validCollegeTabs=["schedule","calendar"];const tab=validCollegeTabs.includes(window.collegeTab)?window.collegeTab:"schedule";
+ const validCollegeTabs=["schedule","calendar"];const tab=validCollegeTabs.includes(window.collegeTab)?window.collegeTab:"calendar";
  const taskTitle=t=>{const raw=String(t&&t[0]!=null?t[0]:"Untitled assignment");const parts=raw.split(" - ");return parts.length>1?parts.slice(1).join(" - "):raw};
  const dueLabel=iso=>{if(!iso)return "No due date";const due=new Date(iso+"T00:00:00");if(Number.isNaN(due.getTime()))return iso;const now=new Date();now.setHours(0,0,0,0);const days=Math.round((due-now)/86400000);return days===0?"Due today":days>0?"Due in "+days+" day"+(days===1?"":"s"):"Overdue by "+Math.abs(days)+" day"+(days===-1?"":"s")};
  const orderedAssignments=assignments.filter(t=>Array.isArray(t)&& (showCompletedAssignments||!submitted(t))).slice().sort((a,b)=>Number(submitted(a))-Number(submitted(b))||String(a[3]||"9999-12-31").localeCompare(String(b[3]||"9999-12-31"))||String(a[1]||"").localeCompare(String(b[1]||""))||taskTitle(a).localeCompare(taskTitle(b)));
@@ -353,7 +353,7 @@ function collegeDashboard(){
  });
  const selectedDateLabel=new Date(selectedDate+"T12:00:00").toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"});
  const selectedDayRows=selectedEvents.map(e=>'<article class="college-day-event '+e.kind+(e.kind==="assignment"&&!e.done?" not-handed-in":"")+'"><div class="college-day-event-top"><strong>'+escapeHtml(e.title)+'</strong><span class="college-event-tag '+(e.kind==="glm"?"glm-tag":e.kind==="assignment"?(e.done?"handed-in-tag":"assignment-tag"):"lesson-tag")+'">'+(e.kind==="glm"?"GLM":e.kind==="assignment"?"Assignment":"Lesson")+'</span></div><p>'+escapeHtml(e.time||"")+'</p>'+(e.kind==="lesson"?'<small>'+escapeHtml(e.lecturer)+' · '+escapeHtml(e.location)+'</small>':e.kind==="assignment"?'<small>'+escapeHtml(e.meta||"")+' · '+(e.done?"Handed in":"Not handed in")+'</small>':'<small>'+escapeHtml(e.meta||"")+'</small>')+'</article>').join("");
- const tabs=[["schedule","Assignments"],["calendar","Calendar"]];
+ const tabs=[["calendar","Calendar"],["schedule","Assignments"]];
  let body="";
  if(tab==="calendar"){
   body='<section class="college-section-intro"><span class="eyebrow">WEEKLY TIMETABLE + DEADLINES</span><h2>College calendar</h2><p>Tap a date to see its lessons, GLMs and assignment deadlines.</p></section><div class="college-calendar-toolbar"><button type="button" data-college-period="-1" aria-label="Previous period">‹</button><strong>'+calendarHeading+'</strong><button type="button" data-college-period="1" aria-label="Next period">›</button><div class="college-calendar-toggle"><button type="button" data-calendar-mode="week" class="'+(calendarMode==="week"?"active":"")+'">Week</button><button type="button" data-calendar-mode="month" class="'+(calendarMode==="month"?"active":"")+'">Month</button></div></div><div class="college-calendar-grid"><div class="college-calendar-weekday">Mon</div><div class="college-calendar-weekday">Tue</div><div class="college-calendar-weekday">Wed</div><div class="college-calendar-weekday">Thu</div><div class="college-calendar-weekday">Fri</div><div class="college-calendar-weekday">Sat</div><div class="college-calendar-weekday">Sun</div>'+cells.join("")+'</div><div class="college-calendar-legend"><span><i class="lesson-dot"></i>Lessons</span><span><i class="glm-dot"></i>GLM</span><span><i class="assignment-dot"></i>Assignments</span></div><section class="college-selected-day"><div class="college-selected-day-head"><div><span class="eyebrow">SELECTED DAY</span><h3>'+selectedDateLabel+'</h3></div></div><div class="college-day-event-list">'+(selectedDayRows||'<p class="college-empty">No classes or deadlines scheduled for this day.</p>')+'</div></section>';
