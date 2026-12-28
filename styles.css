@@ -873,3 +873,12 @@ body[data-theme="paper"] .brand-mark{border-color:var(--line)}
 .studio-input-vocals .studio-input-source{color:#E66AA6}
 
 .studio-mic-type{display:inline-flex;align-items:center;justify-content:center;min-width:24px;padding:3px 7px;border-radius:6px;font-size:10px;font-weight:800;letter-spacing:.04em}.studio-mic-condenser{color:#55B6A1;background:#55B6A11A}.studio-mic-dynamic{color:#D6A45A;background:#D6A45A1A}.studio-mic-key{display:grid;gap:6px;margin-top:12px}.studio-mic-key p{margin:0;font-size:11px;line-height:1.5;color:var(--muted)}.studio-mic-key strong{color:var(--text)}
+
+
+/* 2027 goals */
+.goal-category-card{margin-top:14px}
+.goal-target-list{display:flex;flex-direction:column;gap:0;margin-top:10px}
+.goal-target-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid var(--line,rgba(255,255,255,.08));font-size:13px}
+.goal-target-row>span{flex:1;min-width:0;line-height:1.4}
+.goal-target-row select{flex:0 0 116px;max-width:116px;min-height:36px;padding:0 7px;font-size:11px}
+@media(max-width:520px){.goal-target-row{align-items:flex-start;flex-direction:column;gap:7px}.goal-target-row select{width:100%;max-width:none;flex-basis:auto}}
