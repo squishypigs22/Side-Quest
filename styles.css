@@ -907,3 +907,28 @@ body[data-theme="paper"] .brand-mark{border-color:var(--line)}
 .goal-map-node.is-complete .goal-map-node-icon{color:var(--accent)}
 @media(max-width:760px){.goal-map{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:390px){.goal-map-branches{grid-template-columns:minmax(0,1fr)}}
+
+/* Monthly drumming roadmap and assessment */
+.goal-roadmap-open{margin-top:2px;padding:6px 8px;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--text);font:700 10px Nunito,sans-serif;cursor:pointer}
+.drum-roadmap-card,.drum-assessment-card,.drum-history-card{margin-top:14px}
+.drum-instructions{margin:9px 0 13px;color:var(--muted);font-size:12px;line-height:1.55}
+.drum-milestone-list{display:grid;gap:7px}
+.drum-milestone{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--surface2)}
+.drum-milestone.reached{border-color:var(--accent)}
+.drum-milestone-number{display:grid;place-items:center;width:25px;height:25px;flex:0 0 25px;border-radius:50%;background:var(--surface);font-size:10px;font-weight:800;color:var(--muted)}
+.drum-milestone.reached .drum-milestone-number{background:var(--accent);color:var(--bg)}
+.drum-milestone>span:nth-child(2){display:grid;gap:3px;flex:1}
+.drum-milestone strong{font-size:12px}.drum-milestone small{font-size:10px;color:var(--muted)}
+.drum-milestone-state{font-size:15px;color:var(--accent);font-weight:900}
+.drum-best{margin:12px 0 0;color:var(--muted);font-size:11px}.drum-best strong{color:var(--text)}
+.drum-assessment-fields{display:grid;gap:9px}
+.drum-assessment-fields label{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--surface2)}
+.drum-assessment-fields label>span{display:grid;gap:3px;font-size:12px;font-weight:750}.drum-assessment-fields label small{font-size:10px;color:var(--muted);font-weight:500}
+.drum-assessment-fields label>div{display:flex;align-items:center;gap:5px}
+.drum-assessment-fields input{width:76px;min-height:36px;padding:6px 8px;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--text);font:700 13px Nunito,sans-serif;text-align:center}
+.drum-assessment-fields label b{font-size:10px;color:var(--muted)}
+.drum-save-button{width:100%;margin-top:12px;padding:11px;border:1px solid var(--accent);border-radius:8px;background:var(--accent);color:var(--bg);font:800 12px Nunito,sans-serif;cursor:pointer}
+.drum-history-row{display:grid;grid-template-columns:1fr repeat(3,auto);gap:10px;align-items:center;padding:11px 0;border-top:1px solid var(--line);font-size:10px}
+.drum-history-row>span{display:grid;gap:3px;color:var(--muted)}.drum-history-row b{color:var(--text);font-size:11px}
+.drum-empty{font-size:11px;color:var(--muted)}
+@media(max-width:520px){.drum-history-row{grid-template-columns:1fr 1fr;gap:7px}.drum-history-row>strong{grid-column:1/-1}}
