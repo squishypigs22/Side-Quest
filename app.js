@@ -523,10 +523,38 @@ function goals2027Page(){
  };
  const names={appearance:"Physical Appearance & Fitness",skateboarding:"Skateboarding",music:"Music",lifestyle:"Lifestyle"};
  const total=goals2027.reduce((n,g)=>n+g.items.length,0),done=goals2027.reduce((n,g)=>n+g.items.filter(([id])=>data.goalProgress[id]==="Completed").length,0);
- const node=(id,label,icon)=>'<div class="goal-map-node '+(data.goalProgress[id]==="Completed"?"is-complete":data.goalProgress[id]==="In progress"?"is-active":"")+'"><div class="goal-map-node-icon">'+appIcon(icon)+'</div><div class="goal-map-node-copy"><strong>'+label+'</strong><select aria-label="Status for '+label.replace(/"/g,"&quot;")+'" data-2027-goal="'+id+'"><option value="Not started"'+((data.goalProgress[id]||"Not started")==="Not started"?" selected":"")+'>Not started</option><option value="In progress"'+(data.goalProgress[id]==="In progress"?" selected":"")+'>In progress</option><option value="Completed"'+(data.goalProgress[id]==="Completed"?" selected":"")+'>Completed</option></select>'+(id==="drum-technique"?'<button type="button" class="goal-roadmap-open" data-page="DrumRoadmap">Open roadmap →</button>':"")+'</div></div>';
+ const node=(id,label,icon)=>'<button type="button" class="goal-map-node" data-goal-open="'+id+'"><span class="goal-map-node-icon">'+appIcon(icon)+'</span><span class="goal-map-node-copy"><strong>'+label+'</strong><small>Open tracker →</small></span></button>';
  return '<div class="page-head"><div class="eyebrow">2027 PLAN</div><h1>2027 goals</h1><p>A visual map of what you want to work towards.</p></div>'+
  '<section class="target-card goal-overview"><div class="target-card-top"><span><strong>Overall progress</strong><small>'+done+' of '+total+' targets completed</small></span><strong>'+Math.round(done/total*100)+'%</strong></div><div class="target-progress"><span style="width:'+Math.round(done/total*100)+'%"></span></div></section>'+
  '<div class="goal-map">'+goals2027.map(g=>{const count=g.items.filter(([id])=>data.goalProgress[id]==="Completed").length;return '<section class="goal-map-section goal-map-'+g.id+'"><div class="goal-map-root"><div class="goal-map-root-icon">'+appIcon(icons[g.id])+'</div><div><h2>'+names[g.id]+'</h2><small>'+count+' / '+g.items.length+' completed</small></div></div><div class="goal-map-branches">'+visual[g.id].map(([id,label,icon])=>node(id,label,icon)).join("")+'</div></section>'}).join("")+'</div>';
+}
+function goalTrackingPage(){
+ const goals={
+  hair:{name:"Hair",frequency:"Every 3 months",kind:"photo",prompt:"Take a current photo of your hair."},
+  skin:{name:"Skin",frequency:"Daily",kind:"yesno",prompt:"Did you do your skincare today?"},
+  posture:{name:"Posture",frequency:"Monthly",kind:"photo",prompt:"Take a posture assessment photo."},
+  flexibility:{name:"Flexibility",frequency:"Monthly",kind:"photo",prompt:"Take a flexibility assessment photo."},
+  muscle:{name:"Muscle and strength",frequency:"Monthly",kind:"photo",prompt:"Add a monthly progress photo."},
+  "skate-progression":{name:"Skateboarding progression",frequency:"Monthly",kind:"skate",prompt:"Any new tricks or skating videos this month?"},
+  "drum-technique":{name:"Drumming",frequency:"Daily",kind:"yesno",prompt:"Did you practise drums today?"},
+  "guitar-skills":{name:"Guitar",frequency:"Daily",kind:"yesno",prompt:"Did you practise guitar today?"},
+  production:{name:"Music production",frequency:"Monthly",kind:"submission",prompt:"Any new tracks to submit?"},
+  songwriting:{name:"Songwriting",frequency:"Monthly",kind:"submission",prompt:"Any new songs to submit?"},
+  gigs:{name:"Live gigs",frequency:"Whenever you play",kind:"gig",prompt:"Log a live performance."},
+  sleep:{name:"Sleep",frequency:"Daily · morning",kind:"sleep",prompt:"Record last night's sleep."}
+ };
+ const id=window.active2027Goal||"",g=goals[id];if(!g)return goals2027Page();
+ data.goalTracking=data.goalTracking||{};
+ const records=Array.isArray(data.goalTracking[id])?data.goalTracking[id]:[];
+ const recent=records.slice().reverse().map(r=>'<article class="target-card" style="margin-top:10px"><div class="section-head"><strong>'+esc(r.date||"")+'</strong><small>'+esc(r.type||"Check-in")+'</small></div><p>'+esc(r.summary||"Saved")+'</p>'+(r.note?'<p>'+esc(r.note)+'</p>':"")+(r.media?'<a href="'+r.media+'" target="_blank" rel="noopener">Open saved evidence</a>':"")+'</article>').join("")||'<p class="drum-empty">Nothing recorded yet. Your first entry will establish your history.</p>';
+ let form="";
+ if(g.kind==="yesno")form='<form data-goal-checkin="'+id+'" class="target-card"><p>'+g.prompt+'</p><div class="goal-checkin-actions"><button type="submit" name="answer" value="Yes">Yes</button><button type="submit" name="answer" value="No">No</button></div></form>';
+ else if(g.kind==="sleep")form='<form data-goal-sleep class="target-card"><p>Did you go to sleep before 12am?</p><select name="bed"><option>Yes</option><option>No</option></select><p>Did you wake up before 10am?</p><select name="wake"><option>Yes</option><option>No</option></select><button type="submit">Save sleep check-in</button></form>';
+ else if(g.kind==="photo")form='<form data-goal-entry="'+id+'" class="target-card"><p>'+g.prompt+'</p><label>Photo<input type="file" name="evidence" accept="image/*" required></label><label>Note (optional)<textarea name="note" rows="2"></textarea></label><button type="submit">Save assessment</button><small>Photos are stored in this browser. Keep files small to avoid filling device storage.</small></form>';
+ else if(g.kind==="skate")form='<form data-goal-entry="'+id+'" class="target-card"><p>'+g.prompt+'</p><label>Monthly update<select name="type"><option>No new tricks</option><option>Skating video</option></select></label><label>Video link or note<textarea name="note" rows="2" placeholder="Paste a video link or add a note"></textarea></label><button type="submit">Save monthly update</button></form>';
+ else if(g.kind==="submission")form='<form data-goal-entry="'+id+'" class="target-card"><p>'+g.prompt+'</p><label>Submission title<input name="title" required placeholder="Track or song title"></label><label>Audio/video link or note<textarea name="note" rows="2" placeholder="Paste a link or add a note"></textarea></label><button type="submit">Save submission</button></form>';
+ else form='<form data-goal-entry="'+id+'" class="target-card"><p>'+g.prompt+'</p><label>Gig name<input name="title" required placeholder="Event or venue"></label><label>Date<input name="date" type="date" value="'+todayKey+'"></label><label>Details<textarea name="note" rows="3"></textarea></label><button type="submit">Save gig</button></form>';
+ return '<div class="page-head"><div class="eyebrow">2027 GOAL · '+esc(g.frequency.toUpperCase())+'</div><h1>'+esc(g.name)+'</h1><p>'+esc(g.prompt)+'</p></div>'+form+'<section class="target-card"><div class="section-head"><h2>History</h2><small>'+records.length+' record'+(records.length===1?"":"s")+'</small></div>'+recent+'</section>';
 }
 function drumRoadmapPage(){
  data.drumAssessments=data.drumAssessments||{};
@@ -875,11 +903,11 @@ function musicLibraryPage(){
 function render(){
  document.body.dataset.theme="midnight";
  const labels=[["College",appIcon("home"),"Overview"],["Music",appIcon("music"),"MusicLibrary"],["Covers",appIcon("guitar"),"Covers"],["Profile",appIcon("profile"),"Profile"]];
- const profileSection=["Track","Quests","SideQuests","Goals","Targets","Milestones","Tricks","Progress","ProgressCategory","StudioNotes","DrumRoadmap"].includes(page);
+ const profileSection=["Track","Quests","SideQuests","Goals","Targets","Milestones","Tricks","Progress","ProgressCategory","StudioNotes","DrumRoadmap","GoalTracking"].includes(page);
  const questsSection=page==="Quests"||page==="SideQuests"||page==="Goals";
  $("bottomNav").innerHTML=labels.map(([name,icon,target])=>'<button data-page="'+target+'" class="'+((target==="Profile"&&(page==="Profile"||profileSection)||target==="Quests"&&questsSection||page===target)?"active":"")+'"><span>'+icon+'</span>'+name+'</button>').join("");
- let content=page==="MusicLibrary"?musicLibraryPage():page==="Covers"?'<div class="page-head category-page-head cat-music"><h1>Covers</h1></div>'+coversPage():page==="Overview"?dashboard():page==="Track"?trackPage():page==="Calendar"?calendarPage():page==="Progress"?progressPage():page==="ProgressCategory"?progressCategoryPage():page==="Tricks"?tricksPage():page==="Quests"||page==="SideQuests"||page==="Goals"?questsPage():page==="Targets"?targetsPage():page==="StudioNotes"?studioNotesPage():page==="Goals2027"?goals2027Page():page==="DrumRoadmap"?drumRoadmapPage():page==="Profile"?profilePage():dashboard();
- if(profileSection)content='<button type="button" class="profile-back" data-page="'+(page==="ProgressCategory"?"Progress":"Profile")+'">← Back</button>'+content;
+ let content=page==="MusicLibrary"?musicLibraryPage():page==="Covers"?'<div class="page-head category-page-head cat-music"><h1>Covers</h1></div>'+coversPage():page==="Overview"?dashboard():page==="Track"?trackPage():page==="Calendar"?calendarPage():page==="Progress"?progressPage():page==="ProgressCategory"?progressCategoryPage():page==="Tricks"?tricksPage():page==="Quests"||page==="SideQuests"||page==="Goals"?questsPage():page==="Targets"?targetsPage():page==="StudioNotes"?studioNotesPage():page==="Goals2027"?goals2027Page():page==="GoalTracking"?goalTrackingPage():page==="DrumRoadmap"?drumRoadmapPage():page==="Profile"?profilePage():dashboard();
+ if(profileSection)content='<button type="button" class="profile-back" data-page="'+(page==="ProgressCategory"?"Progress":page==="GoalTracking"?"Goals2027":"Profile")+'">← Back</button>'+content;
  $("view").innerHTML=content;
  if(window.lucide?.createIcons)window.lucide.createIcons();
  if(page==="MusicLibrary"){if(spotifyTokens())spotifyLoadMusicPlaylist(musicActiveTab,true);else{const list=$("musicPlaylistTracks");if(list)list.innerHTML='<p class="spotify-status">Connect Spotify above to load your playlists.</p>'}}
@@ -887,7 +915,11 @@ function render(){
  if(page==="Profile"){loadDragoAvatar();if(spotifyTokens()&&!spotifyProfileLoaded)spotifyLoadAccount();}
 }
 function toast(message){const t=$("toast");t.textContent=message;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),1500)}
-document.addEventListener("submit",e=>{
+document.addEventListener("submit",async e=>{
+ const yes=e.target.closest("[data-goal-checkin]");if(yes){e.preventDefault();const id=yes.dataset.goalCheckin,answer=e.submitter?.value||"Yes";data.goalTracking=data.goalTracking||{};data.goalTracking[id]=data.goalTracking[id]||[];data.goalTracking[id].push({date:todayKey,type:"Daily check-in",summary:answer});save();render();toast("Check-in saved");return;}
+ const sleep=e.target.closest("[data-goal-sleep]");if(sleep){e.preventDefault();const v=new FormData(sleep);data.goalTracking=data.goalTracking||{};data.goalTracking.sleep=data.goalTracking.sleep||[];data.goalTracking.sleep.push({date:todayKey,type:"Morning sleep check-in",summary:"Sleep before 12am: "+v.get("bed")+" · Woke before 10am: "+v.get("wake")});save();render();toast("Sleep check-in saved");return;}
+ const entry=e.target.closest("[data-goal-entry]");if(entry){e.preventDefault();const id=entry.dataset.goalEntry,v=new FormData(entry),record={date:String(v.get("date")||todayKey),type:"Assessment",summary:"Saved"};if(id==="gigs"){record.type="Gig";record.summary=String(v.get("title")||"Gig");record.note=String(v.get("note")||"");}else if(id==="skate-progression"){record.type=String(v.get("type")||"Monthly update");record.summary=record.type;record.note=String(v.get("note")||"");}else if(id==="production"||id==="songwriting"){record.type="Submission";record.summary=String(v.get("title")||"Submission");record.note=String(v.get("note")||"");}else{record.note=String(v.get("note")||"");const file=v.get("evidence");if(file&&file.size){if(file.size>1500000){toast("Choose an image under 1.5 MB");return;}record.media=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=reject;reader.readAsDataURL(file);});}}data.goalTracking=data.goalTracking||{};data.goalTracking[id]=data.goalTracking[id]||[];data.goalTracking[id].push(record);save();render();toast("Record saved");return;}
+
  const drumForm=e.target.closest("[data-drum-assessment-form]");
  if(drumForm){
   e.preventDefault();const values=new FormData(drumForm),month=today.getFullYear()<2027?"2027-01":monthKey(today.getFullYear(),today.getMonth()),result={date:todayKey};
@@ -920,6 +952,7 @@ document.addEventListener("submit",e=>{
  save();render();toast("Side quest created");
 });
 document.addEventListener("click",async e=>{
+ const goalOpen=e.target.closest("[data-goal-open]");if(goalOpen){window.active2027Goal=goalOpen.dataset.goalOpen;page="GoalTracking";render();return;}
   
  const showCompleted=e.target.closest("[data-college-show-completed]");if(showCompleted){showCompletedAssignments=!showCompletedAssignments;render();return}
  const collegeView=e.target.closest("[data-college-view]");if(collegeView){e.preventDefault();window.setCollegeTab(collegeView.dataset.collegeView);return}
