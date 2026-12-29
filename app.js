@@ -523,10 +523,24 @@ function goals2027Page(){
  };
  const names={appearance:"Physical Appearance & Fitness",skateboarding:"Skateboarding",music:"Music",lifestyle:"Lifestyle"};
  const total=goals2027.reduce((n,g)=>n+g.items.length,0),done=goals2027.reduce((n,g)=>n+g.items.filter(([id])=>data.goalProgress[id]==="Completed").length,0);
- const node=(id,label,icon)=>'<div class="goal-map-node '+(data.goalProgress[id]==="Completed"?"is-complete":data.goalProgress[id]==="In progress"?"is-active":"")+'"><div class="goal-map-node-icon">'+appIcon(icon)+'</div><div class="goal-map-node-copy"><strong>'+label+'</strong><select aria-label="Status for '+label.replace(/"/g,"&quot;")+'" data-2027-goal="'+id+'"><option value="Not started"'+((data.goalProgress[id]||"Not started")==="Not started"?" selected":"")+'>Not started</option><option value="In progress"'+(data.goalProgress[id]==="In progress"?" selected":"")+'>In progress</option><option value="Completed"'+(data.goalProgress[id]==="Completed"?" selected":"")+'>Completed</option></select></div></div>';
+ const node=(id,label,icon)=>'<div class="goal-map-node '+(data.goalProgress[id]==="Completed"?"is-complete":data.goalProgress[id]==="In progress"?"is-active":"")+'"><div class="goal-map-node-icon">'+appIcon(icon)+'</div><div class="goal-map-node-copy"><strong>'+label+'</strong><select aria-label="Status for '+label.replace(/"/g,"&quot;")+'" data-2027-goal="'+id+'"><option value="Not started"'+((data.goalProgress[id]||"Not started")==="Not started"?" selected":"")+'>Not started</option><option value="In progress"'+(data.goalProgress[id]==="In progress"?" selected":"")+'>In progress</option><option value="Completed"'+(data.goalProgress[id]==="Completed"?" selected":"")+'>Completed</option></select>'+(id==="drum-technique"?'<button type="button" class="goal-roadmap-open" data-page="DrumRoadmap">Open roadmap →</button>':"")+'</div></div>';
  return '<div class="page-head"><div class="eyebrow">2027 PLAN</div><h1>2027 goals</h1><p>A visual map of what you want to work towards.</p></div>'+
  '<section class="target-card goal-overview"><div class="target-card-top"><span><strong>Overall progress</strong><small>'+done+' of '+total+' targets completed</small></span><strong>'+Math.round(done/total*100)+'%</strong></div><div class="target-progress"><span style="width:'+Math.round(done/total*100)+'%"></span></div></section>'+
  '<div class="goal-map">'+goals2027.map(g=>{const count=g.items.filter(([id])=>data.goalProgress[id]==="Completed").length;return '<section class="goal-map-section goal-map-'+g.id+'"><div class="goal-map-root"><div class="goal-map-root-icon">'+appIcon(icons[g.id])+'</div><div><h2>'+names[g.id]+'</h2><small>'+count+' / '+g.items.length+' completed</small></div></div><div class="goal-map-branches">'+visual[g.id].map(([id,label,icon])=>node(id,label,icon)).join("")+'</div></section>'}).join("")+'</div>';
+}
+function drumRoadmapPage(){
+ data.drumAssessments=data.drumAssessments||{};
+ const month=monthKey(today.getFullYear(),today.getMonth()),record=data.drumAssessments[month]||{};
+ const months=Object.keys(data.drumAssessments).sort().reverse();
+ const monthName=k=>{const [y,m]=k.split("-").map(Number);return new Date(y,m-1,1).toLocaleDateString(undefined,{month:"long",year:"numeric"})};
+ const fields=[["singles","Single strokes"],["doubles","Double strokes"],["paradiddles","Single paradiddles"]];
+ const best=Math.max(0,...Object.values(data.drumAssessments).map(x=>Number(x.singles)||0));
+ const steps=[150,160,170,180,190,200];
+ const history=months.length?months.map(k=>{const r=data.drumAssessments[k]||{};return '<div class="drum-history-row"><strong>'+monthName(k)+'</strong><span>Singles <b>'+(r.singles||"—")+' BPM</b></span><span>Doubles <b>'+(r.doubles||"—")+' BPM</b></span><span>Paradiddles <b>'+(r.paradiddles||"—")+' BPM</b></span></div>'}).join(""):'<p class="drum-empty">No monthly results yet. Your first assessment will establish the baseline.</p>';
+ return '<div class="page-head"><div class="eyebrow">MUSIC · DRUMS</div><h1>Drumming roadmap</h1><p>Ordered milestones, backed by repeatable monthly tests.</p></div>'+
+ '<section class="target-card drum-roadmap-card"><div class="section-head"><h2>Single-stroke progression</h2><small>16th notes · 30 seconds</small></div><p class="drum-instructions">Play alternating R L strokes to a metronome. A milestone counts when you can hold the tempo cleanly for the full 30 seconds.</p><div class="drum-milestone-list">'+steps.map((bpm,i)=>'<div class="drum-milestone '+(best>=bpm?"reached":"")+'"><span class="drum-milestone-number">'+(i+1)+'</span><span><strong>'+bpm+' BPM</strong><small>'+(best>=bpm?"Reached in a monthly assessment":"Next progression milestone")+'</small></span><span class="drum-milestone-state">'+(best>=bpm?"✓":"—")+'</span></div>').join("")+'</div><p class="drum-best">Best recorded single-stroke result: <strong>'+(best?best+" BPM":"Not tested yet")+'</strong></p></section>'+
+ '<section class="target-card drum-assessment-card"><div class="section-head"><h2>'+monthName(month)+' assessment</h2><small>'+(record.date?"Saved "+record.date:"Baseline due")+'</small></div><p class="drum-instructions">Repeat the same tests each month, using the same metronome subdivision and 30-second duration. Enter the fastest tempo you can complete cleanly for the whole test.</p><form data-drum-assessment-form><div class="drum-assessment-fields">'+fields.map(([id,label])=>'<label><span>'+label+' <small>16th notes, 30 sec</small></span><div><input type="number" name="'+id+'" min="40" max="300" step="1" inputmode="numeric" placeholder="BPM" value="'+(record[id]||"")+'" required><b>BPM</b></div></label>').join("")+'</div><button class="drum-save-button" type="submit">Save '+monthName(month)+' results</button></form></section>'+
+ '<section class="target-card drum-history-card"><div class="section-head"><h2>Monthly history</h2><small>'+months.length+' assessment'+(months.length===1?"":"s")+'</small></div>'+history+'</section>';
 }
 function profilePage(){
  const totalMilestones=Object.values(data.mainQuestProgress||{}).reduce((n,q)=>n+(q.milestones||[]).length,0);
@@ -861,10 +875,10 @@ function musicLibraryPage(){
 function render(){
  document.body.dataset.theme="midnight";
  const labels=[["College",appIcon("home"),"Overview"],["Music",appIcon("music"),"MusicLibrary"],["Covers",appIcon("guitar"),"Covers"],["Profile",appIcon("profile"),"Profile"]];
- const profileSection=["Track","Quests","SideQuests","Goals","Targets","Milestones","Tricks","Progress","ProgressCategory","StudioNotes"].includes(page);
+ const profileSection=["Track","Quests","SideQuests","Goals","Targets","Milestones","Tricks","Progress","ProgressCategory","StudioNotes","DrumRoadmap"].includes(page);
  const questsSection=page==="Quests"||page==="SideQuests"||page==="Goals";
  $("bottomNav").innerHTML=labels.map(([name,icon,target])=>'<button data-page="'+target+'" class="'+((target==="Profile"&&(page==="Profile"||profileSection)||target==="Quests"&&questsSection||page===target)?"active":"")+'"><span>'+icon+'</span>'+name+'</button>').join("");
- let content=page==="MusicLibrary"?musicLibraryPage():page==="Covers"?'<div class="page-head category-page-head cat-music"><h1>Covers</h1></div>'+coversPage():page==="Overview"?dashboard():page==="Track"?trackPage():page==="Calendar"?calendarPage():page==="Progress"?progressPage():page==="ProgressCategory"?progressCategoryPage():page==="Tricks"?tricksPage():page==="Quests"||page==="SideQuests"||page==="Goals"?questsPage():page==="Targets"?targetsPage():page==="StudioNotes"?studioNotesPage():page==="Goals2027"?goals2027Page():page==="Profile"?profilePage():dashboard();
+ let content=page==="MusicLibrary"?musicLibraryPage():page==="Covers"?'<div class="page-head category-page-head cat-music"><h1>Covers</h1></div>'+coversPage():page==="Overview"?dashboard():page==="Track"?trackPage():page==="Calendar"?calendarPage():page==="Progress"?progressPage():page==="ProgressCategory"?progressCategoryPage():page==="Tricks"?tricksPage():page==="Quests"||page==="SideQuests"||page==="Goals"?questsPage():page==="Targets"?targetsPage():page==="StudioNotes"?studioNotesPage():page==="Goals2027"?goals2027Page():page==="DrumRoadmap"?drumRoadmapPage():page==="Profile"?profilePage():dashboard();
  if(profileSection)content='<button type="button" class="profile-back" data-page="'+(page==="ProgressCategory"?"Progress":"Profile")+'">← Back</button>'+content;
  $("view").innerHTML=content;
  if(window.lucide?.createIcons)window.lucide.createIcons();
@@ -874,6 +888,12 @@ function render(){
 }
 function toast(message){const t=$("toast");t.textContent=message;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),1500)}
 document.addEventListener("submit",e=>{
+ const drumForm=e.target.closest("[data-drum-assessment-form]");
+ if(drumForm){
+  e.preventDefault();const values=new FormData(drumForm),month=monthKey(today.getFullYear(),today.getMonth()),result={date:todayKey};
+  for(const id of ["singles","doubles","paradiddles"]){const value=Number(values.get(id));if(!Number.isFinite(value)||value<40||value>300){toast("Enter a BPM between 40 and 300 for each test");return}result[id]=Math.round(value)}
+  data.drumAssessments=data.drumAssessments||{};data.drumAssessments[month]=result;save();render();toast("Monthly drumming results saved");return;
+ }
  const personalForm=e.target.closest("[data-personal-task-form],[data-personal-event-form],[data-personal-project-form],[data-personal-note-form]");
  if(personalForm){
   e.preventDefault();const v=new FormData(personalForm),id=String(Date.now())+Math.random().toString(36).slice(2,6);
