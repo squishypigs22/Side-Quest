@@ -530,7 +530,7 @@ function goals2027Page(){
 }
 function drumRoadmapPage(){
  data.drumAssessments=data.drumAssessments||{};
- const month=monthKey(today.getFullYear(),today.getMonth()),record=data.drumAssessments[month]||{};
+ const month=today.getFullYear()<2027?"2027-01":monthKey(today.getFullYear(),today.getMonth()),record=data.drumAssessments[month]||{};
  const months=Object.keys(data.drumAssessments).sort().reverse();
  const monthName=k=>{const [y,m]=k.split("-").map(Number);return new Date(y,m-1,1).toLocaleDateString(undefined,{month:"long",year:"numeric"})};
  const fields=[["singles","Single strokes"],["doubles","Double strokes"],["paradiddles","Single paradiddles"]];
@@ -890,7 +890,7 @@ function toast(message){const t=$("toast");t.textContent=message;t.classList.add
 document.addEventListener("submit",e=>{
  const drumForm=e.target.closest("[data-drum-assessment-form]");
  if(drumForm){
-  e.preventDefault();const values=new FormData(drumForm),month=monthKey(today.getFullYear(),today.getMonth()),result={date:todayKey};
+  e.preventDefault();const values=new FormData(drumForm),month=today.getFullYear()<2027?"2027-01":monthKey(today.getFullYear(),today.getMonth()),result={date:todayKey};
   for(const id of ["singles","doubles","paradiddles"]){const value=Number(values.get(id));if(!Number.isFinite(value)||value<40||value>300){toast("Enter a BPM between 40 and 300 for each test");return}result[id]=Math.round(value)}
   data.drumAssessments=data.drumAssessments||{};data.drumAssessments[month]=result;save();render();toast("Monthly drumming results saved");return;
  }
