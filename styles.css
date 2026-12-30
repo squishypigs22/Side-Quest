@@ -1014,3 +1014,51 @@ body[data-theme="paper"] .brand-mark{border-color:var(--line)}
 .tracker-empty p{max-width:230px;margin:6px 0 0;color:var(--muted);font-size:10px;line-height:1.5}
 @media(max-width:760px){.tracker-detail-grid{grid-template-columns:1fr}.tracker-overview-art{flex-basis:88px;width:88px;height:88px;margin-right:0}.goal-map{grid-template-columns:1fr}}
 @media(max-width:480px){.tracker-overview{min-height:150px;padding:19px}.tracker-overview-art{display:none}.tracker-detail-stats{gap:6px}.tracker-detail-stats>div{padding:11px 9px}.tracker-detail-stats strong{font-size:11px}.tracker-form,.tracker-history{padding:15px}.tracker-field-grid{grid-template-columns:1fr}.goal-map-branches{grid-template-columns:repeat(2,minmax(0,1fr))}.goal-map-node{min-height:59px;padding:8px}.goal-map-node-copy strong{font-size:10px}}
+
+/* App-wide visual consistency pass */
+:root{--bg:#101114;--surface:#17191d;--surface2:#1e2126;--line:#2b3038;--text:#edf0f4;--muted:#929aa6;--accent:#8bbaff;--radius:12px}
+body{font-family:Nunito,system-ui,-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;line-height:1.5}
+.brand,.page-head h1,h1,h2,h3{font-family:Nunito,system-ui,sans-serif;letter-spacing:-.35px}
+.brand{font-weight:800;letter-spacing:-.5px}
+.app{padding-left:clamp(16px,3vw,42px);padding-right:clamp(16px,3vw,42px)}
+.topbar{height:60px;margin-bottom:24px;border-color:var(--line)}
+.page-head{max-width:900px;margin:0 auto 22px}
+.page-head h1{font-size:clamp(25px,3.8vw,32px);font-weight:800;line-height:1.2;letter-spacing:-.8px;margin:3px 0 0}
+.page-head p{max-width:620px;font-size:12px;line-height:1.55;color:var(--muted)}
+.eyebrow{font-size:9px;letter-spacing:1.25px;font-weight:800}
+.section-head{margin-bottom:10px}
+.section-head h2,.profile-section h2{font-size:13px;font-weight:800;letter-spacing:-.15px}
+.section-head small{font-size:10px}
+.metric,.target-card,.target-panel,.log-summary,.trick-stat,.trick-card,.profile-section,.personal-panel,.checkin-card,.sidequest-create,.sidequest-card,.tracker-form,.tracker-history{background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:none}
+.metric{padding:13px}.metric-value{font-size:23px;letter-spacing:-.5px}
+.category-link,.activity-row,.log-row,.month-card,.profile-link{background:var(--surface);border-color:var(--line);box-shadow:none;border-radius:11px}
+.activity-row{padding:10px 11px}.activity-icon{border-radius:8px}
+.category-link{padding:13px}.category-link strong,.activity-name{font-size:12px;font-weight:750}
+.target-card,.target-panel,.log-summary{padding:14px}
+.progress-track,.target-progress{height:5px;border-radius:99px}
+.month-card{background:var(--surface);aspect-ratio:auto;box-shadow:none;padding:12px}
+.month-heading{margin-bottom:8px}.date-cell{border-radius:7px;box-shadow:none}
+.date-cell.done{background:var(--green);border-color:transparent;box-shadow:none}
+.trick-card{padding:12px}.trick-card strong{font-size:12px}
+.trick-overview{background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:none}
+.tracker-overview{background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:none}
+.goal-map-section{background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.goal-map-node{background:var(--surface2);border:1px solid var(--line);border-radius:9px}
+.tracker-form,.tracker-history{padding:16px}
+.tracker-primary,.drum-save-button,.sidequest-submit{border-radius:8px;box-shadow:none}
+button{transition:background-color .14s ease,border-color .14s ease,color .14s ease}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+input,textarea,select{accent-color:var(--accent)}
+.bottom-nav{background:#14161af7;border-top:1px solid var(--line);box-shadow:0 -8px 24px #0002}
+.bottom-nav button{font-size:10px;font-weight:750;letter-spacing:.05px}
+.bottom-nav button.active{background:#8bbaff12}
+.version-tag{font-size:8px;opacity:.55}
+.toast{border-radius:9px;box-shadow:0 6px 24px #0003}
+.profile-layout,.personal-dashboard-grid{gap:14px}
+.profile-section{padding:14px}
+.profile-link{padding:11px}
+.sidequest-card{padding:14px}
+.cover-card,.posted-cover-card{border:1px solid var(--line);border-radius:12px;box-shadow:none}
+.spotify-track,.spotify-panel,.music-panel{border-radius:10px}
+.college-task,.assignment-task{box-shadow:none}
+@media(max-width:650px){.app{padding-left:14px;padding-right:14px}.topbar{margin-bottom:20px}.page-head{margin-bottom:18px}.metric{padding:11px}.bottom-nav{padding-left:6px;padding-right:6px}}
