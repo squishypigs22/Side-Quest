@@ -1233,3 +1233,15 @@ body{min-width:320px}
  #view .tracker-detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
  #view .personal-dashboard-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+
+/* Softer surfaces: remove panel outlines while keeping controls distinct. */
+.metric,.target-card,.target-panel,.log-summary,.trick-stat,.trick-card,
+.profile-section,.personal-panel,.checkin-card,.sidequest-create,.sidequest-card,
+.tracker-form,.tracker-history,.category-link,.activity-row,.log-row,.month-card,
+.profile-link,.trick-overview,.tracker-overview,.goal-map-section,.goal-map-node,
+.studio-note-card,.cover-stats>div,.cover-form,.cover-card,.posted-cover-card,
+.college-task,.assignment-task {
+  border-color:transparent;
+}
+.topbar,.bottom-nav { border-color:transparent; }
