@@ -1271,3 +1271,21 @@ body{min-width:320px}
 }
 .months-grid.current-month .calendar-activity-icon {display:block!important;width:10px!important;height:10px!important;flex:0 0 10px!important;border-radius:50%!important;overflow:hidden!important}
 .months-grid.current-month .calendar-activity-icon .sq-icon {display:none!important}
+
+
+/* v0.8.64 — remove actual border strokes everywhere, including generated elements */
+*,*::before,*::after { border:0!important; }
+#view *,#view *::before,#view *::after,
+#modalRoot *,#modalRoot *::before,#modalRoot *::after,
+.topbar,.topbar *,.topbar *::before,.topbar *::after,
+.bottom-nav,.bottom-nav *,.bottom-nav *::before,.bottom-nav *::after {
+ border-width:0!important;
+ border-style:none!important;
+ border-color:transparent!important;
+ box-shadow:none!important;
+}
+hr { display:none!important; }
+#view :is(button,input,select,textarea,[tabindex]):focus-visible,
+#modalRoot :is(button,input,select,textarea,[tabindex]):focus-visible {
+ outline:2px solid var(--accent)!important;outline-offset:2px;
+}
