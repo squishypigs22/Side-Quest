@@ -1245,3 +1245,12 @@ body{min-width:320px}
   border-color:transparent;
 }
 .topbar,.bottom-nav { border-color:transparent; }
+
+
+/* v0.8.62 — remove panel outlines consistently across every page */
+#view :where(
+ [class*="card"],[class*="panel"],[class*="section"],[class*="overview"],
+ [class*="summary"],[class*="row"],[class*="tile"],[class*="task"],
+ [class*="item"],[class*="link"],[class*="stats"],[class*="calendar"]
+) { border-color:transparent!important; }
+.topbar,.bottom-nav { border-color:transparent!important; }
