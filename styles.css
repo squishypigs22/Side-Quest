@@ -1254,3 +1254,20 @@ body{min-width:320px}
  [class*="item"],[class*="link"],[class*="stats"],[class*="calendar"]
 ) { border-color:transparent!important; }
 .topbar,.bottom-nav { border-color:transparent!important; }
+
+
+/* v0.8.63 — borderless surfaces and calendar refinements */
+#view *,#modalRoot *, .topbar *, .bottom-nav * { border-color:transparent!important; box-shadow:none!important; }
+#view :is(button,input,select,textarea,[tabindex]):focus-visible,
+#modalRoot :is(button,input,select,textarea,[tabindex]):focus-visible {
+ outline:2px solid var(--accent)!important;outline-offset:2px;
+}
+.months-grid.current-month .date-cell,.months-grid.current-month .date-empty {
+ width:100%!important;height:auto!important;min-height:0!important;aspect-ratio:1 / 1!important;box-sizing:border-box!important;
+}
+.months-grid.current-month .date-cell {grid-template-rows:minmax(0,1fr) 16px!important;align-content:center!important;gap:3px!important;padding:5px!important}
+.months-grid.current-month .calendar-activity-icons {
+ display:grid!important;grid-template-columns:repeat(3,12px)!important;justify-content:center!important;align-items:center!important;justify-items:center!important;gap:5px!important;width:100%!important;height:16px!important;min-height:16px!important;padding:0!important;
+}
+.months-grid.current-month .calendar-activity-icon {display:block!important;width:10px!important;height:10px!important;flex:0 0 10px!important;border-radius:50%!important;overflow:hidden!important}
+.months-grid.current-month .calendar-activity-icon .sq-icon {display:none!important}
