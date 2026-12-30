@@ -405,9 +405,9 @@ function monthCard(y,m){
  for(let i=0;i<first;i++)parts.push('<span class="date-empty"></span>');
  for(let d=1;d<=days;d++){
   const k=key(y,m,d),future=k>todayKey;
-  const icons=categories.filter(c=>c.activities.some(id=>getStatus(id,k)===1)).slice(0,3).map(c=>'<span class="calendar-activity-icon icon-'+c.id+'" title="'+c.name+'"></span>').join("");
+  const icons=categories.map(c=>c.activities.some(id=>getStatus(id,k)===1)?'<span class="calendar-dot icon-'+c.id+'" title="'+c.name+'"></span>':'<span class="calendar-dot-placeholder" aria-hidden="true"></span>').join("");
   const completed=A.filter(a=>getStatus(a.id,k)===1).map(a=>a.name).join(", ");
-  parts.push('<button class="date-cell '+(completed?"has-activity":"")+' '+(k===todayKey?"today":"")+'" data-date="'+k+'" '+(future?"disabled":"")+' aria-label="'+k+(completed?" completed: "+completed:" no activities logged")+'"><span class="date-number">'+d+'</span><span class="calendar-activity-icons">'+icons+'</span></button>');
+  parts.push('<button class="date-cell calendar-date-cell '+(completed?"has-activity":"")+' '+(k===todayKey?"today":"")+'" data-date="'+k+'" '+(future?"disabled":"")+' aria-label="'+k+(completed?" completed: "+completed:" no activities logged")+'"><span class="date-number calendar-date-number">'+d+'</span><span class="calendar-dot-row">'+icons+'</span></button>');
  }
  return '<section class="month-card"><div class="month-heading"><strong>'+new Date(y,m,1).toLocaleDateString(undefined,{month:"short"})+'</strong><small>'+monthDone+' sessions</small></div><div class="weekdays"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div><div class="month-days">'+parts.join("")+'</div></section>';
 }
