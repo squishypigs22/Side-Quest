@@ -1289,3 +1289,19 @@ hr { display:none!important; }
 #modalRoot :is(button,input,select,textarea,[tabindex]):focus-visible {
  outline:2px solid var(--accent)!important;outline-offset:2px;
 }
+
+
+/* v0.8.65 — make calendar activity dots visibly larger */
+.months-grid.current-month .calendar-activity-icons,
+.calendar-activity-icons {
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ gap:5px!important;min-height:21px!important;height:21px!important;
+}
+.months-grid.current-month .calendar-activity-icon,
+.calendar-activity-icon {
+ display:block!important;width:16px!important;height:16px!important;
+ min-width:16px!important;min-height:16px!important;flex:0 0 16px!important;
+ border-radius:50%!important;overflow:hidden!important;
+}
+.months-grid.current-month .calendar-activity-icon .sq-icon,
+.calendar-activity-icon .sq-icon {display:none!important}
