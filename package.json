@@ -1,6 +1,6 @@
 {
   "name": "side-quest",
-  "version": "0.3.0",
+  "version": "0.8.53",
   "private": true,
   "description": "Side Quest personal progress tracker",
   "scripts": {
