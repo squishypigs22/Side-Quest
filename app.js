@@ -405,7 +405,7 @@ function monthCard(y,m){
  for(let i=0;i<first;i++)parts.push('<span class="date-empty"></span>');
  for(let d=1;d<=days;d++){
   const k=key(y,m,d),future=k>todayKey;
-  const icons=A.filter(a=>getStatus(a.id,k)===1).map(a=>'<span class="calendar-activity-icon icon-'+a.category+'" title="'+a.name+'">'+a.icon+'</span>').join("");
+  const icons=categories.filter(c=>c.activities.some(id=>getStatus(id,k)===1)).slice(0,3).map(c=>'<span class="calendar-activity-icon icon-'+c.id+'" title="'+c.name+'"></span>').join("");
   const completed=A.filter(a=>getStatus(a.id,k)===1).map(a=>a.name).join(", ");
   parts.push('<button class="date-cell '+(completed?"has-activity":"")+' '+(k===todayKey?"today":"")+'" data-date="'+k+'" '+(future?"disabled":"")+' aria-label="'+k+(completed?" completed: "+completed:" no activities logged")+'"><span class="date-number">'+d+'</span><span class="calendar-activity-icons">'+icons+'</span></button>');
  }
