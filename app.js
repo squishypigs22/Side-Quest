@@ -215,7 +215,6 @@ async function handleSync(){
 
 function getStatus(id,k){return Number(data.activityDays[id]?.[k]||0)}
 function sessionCount(id,y,m){const prefix=monthKey(y,m)+"-";return Object.entries(data.activityDays[id]||{}).filter(([k,v])=>k.startsWith(prefix)&&v===1).length}
-function totalSessions(id){return Object.values(data.activityDays[id]||{}).filter(v=>v===1).length}
 function targetFor(id,y,m){
  const wanted=monthKey(y,m),base=Number(data.targets[id]?.base||8),overrides=data.targets[id]?.months||{},start=data.startedMonth;
  if(wanted<start)return Number(overrides[wanted]||base);
@@ -235,35 +234,10 @@ function targetFor(id,y,m){
 function countWeek(id,start,end){return Object.entries(data.activityDays[id]||{}).filter(([k,v])=>v===1&&k>=start&&k<=end).length}
 function monday(d){let x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-(x.getDay()+6)%7);return x}
 function dateKey(d){return key(d.getFullYear(),d.getMonth(),d.getDate())}
-function weeklySummary(){
- const start=monday(today),end=new Date(start);end.setDate(end.getDate()+6);
- const prevStart=new Date(start);prevStart.setDate(prevStart.getDate()-7);
- const prevEnd=new Date(start);prevEnd.setDate(prevEnd.getDate()-1);
- let thisWeek=0,lastWeek=0,monthlyDone=0,monthlyTarget=0;
- A.forEach(a=>{
-  thisWeek+=countWeek(a.id,dateKey(start),dateKey(end));
-  lastWeek+=countWeek(a.id,dateKey(prevStart),dateKey(prevEnd));
-  monthlyDone+=sessionCount(a.id,today.getFullYear(),today.getMonth());
-  monthlyTarget+=targetFor(a.id,today.getFullYear(),today.getMonth());
- });
- const delta=thisWeek-lastWeek;
- const comparison=delta>0?"More":delta<0?"Fewer":"Same number of";
- const range=start.toLocaleDateString(undefined,{day:"numeric",month:"short"})+" to "+end.toLocaleDateString(undefined,{day:"numeric",month:"short"});
- return '<section class="section"><div class="section-head"><h2>This week</h2><small>'+range+'</small></div>'+
- '<div class="week-summary">'+
- '<div class="metric"><div class="metric-label">Sessions this week</div><div class="metric-value">'+thisWeek+'</div><div class="metric-note">Across all activities</div></div>'+
- '<div class="metric"><div class="metric-label">Monthly targets</div><div class="metric-value">'+monthlyDone+' / '+monthlyTarget+'</div><div class="metric-note">Sessions logged this month</div></div>'+
- '<div class="metric"><div class="metric-label">Vs previous week</div><div class="metric-value">'+(delta>0?"+":"")+delta+'</div><div class="metric-note">'+comparison+' sessions</div></div>'+
- '</div></section>';
-}
 function activityCard(a,interactive=true){
  const target=targetFor(a.id,today.getFullYear(),today.getMonth()),month=sessionCount(a.id,today.getFullYear(),today.getMonth());
  const inner='<span class="activity-icon">'+a.icon+'</span><span class="activity-copy"><span class="activity-name">'+a.name+'</span></span><span class="activity-meta">'+month+'/'+target+'</span>';
  return interactive?'<button class="activity-row" data-category="'+a.category+'" data-open-activity="'+a.id+'">'+inner+'</button>':'<div class="activity-row" data-category="'+a.category+'">'+inner+'</div>';
-}
-function categorySummary(c){
- const list=c.activities.map(id=>A.find(a=>a.id===id)),sum=list.reduce((n,a)=>n+sessionCount(a.id,today.getFullYear(),today.getMonth()),0),target=list.reduce((n,a)=>n+targetFor(a.id,today.getFullYear(),today.getMonth()),0);
- return '<div class="category-block cat-'+c.id+'"><div class="category-top"><span class="category-title">'+c.name+'</span><span class="category-meta">'+sum+'/'+target+'</span></div><div class="activity-list">'+list.map(a=>activityCard(a,false)).join("")+'</div></div>';
 }
 
 const DS26_B64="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";
@@ -869,11 +843,6 @@ async function spotifyRemoveTrack(trackId){
   for(const playlistId of destinations)await spotifyApi("/playlists/"+encodeURIComponent(playlistId)+"/items",{method:"DELETE",body:JSON.stringify({items:[{uri}]})});
   spotifyMusicCache={};await spotifyLoadMusicPlaylist(musicActiveTab,true);toast("Song removed from Spotify playlist"+(destinations.length>1?"s":""));
  }catch(e){if(button){button.disabled=false;button.textContent="Remove"}toast("Couldn't remove song: "+e.message)}
-}
-async function spotifyCreatePlaylist(){
- const name=window.prompt("Name your new private playlist","Side Quest Songs");if(!name?.trim())return;
- try{const playlist=await spotifyApi("/me/playlists",{method:"POST",body:JSON.stringify({name:name.trim().slice(0,100),description:"Songs collected in Side Quest",public:false})});await spotifyLoadPlaylists();const select=$("spotifyPlaylistSelect");if(select)select.value=playlist.id;toast("Private playlist created")}
- catch(e){toast(e.message)}
 }
 
 function musicLibraryPage(){
