@@ -325,9 +325,12 @@ function collegeDashboard(){
   {day:2,title:"Audio Engineering",lecturer:"Kevin Thomson",location:"FE Studios",time:"12:00 PM to 3:00 PM",start:"12:00"}
  ];
  const calendarEvents=[];
+ const glmWeekStarts=new Set(glmTasks.map(t=>String(t[2]||"")));
  for(let day=1;day<=monthDays;day++){
   const d=new Date(monthBase.getFullYear(),monthBase.getMonth(),day,12),iso=monthKey+"-"+String(day).padStart(2,"0"),weekday=d.getDay();
-  if(iso>="2026-09-01"&&iso<="2027-07-31"){
+  const monday=new Date(d);monday.setDate(monday.getDate()-((monday.getDay()+6)%7));
+  const weekStartIso=monday.getFullYear()+"-"+String(monday.getMonth()+1).padStart(2,"0")+"-"+String(monday.getDate()).padStart(2,"0");
+  if(iso>="2026-09-01"&&iso<="2027-07-31"&&glmWeekStarts.has(weekStartIso)){
    weeklyLessons.filter(x=>x.day===weekday).forEach(x=>calendarEvents.push({date:iso,title:x.title,kind:"lesson",time:x.time,start:x.start,lecturer:x.lecturer,location:x.location}));
   }
  }
@@ -564,7 +567,7 @@ function profilePage(){
  '</div></section>'+
  '<section class="profile-section"><div class="section-head"><h2>Creator stats</h2></div><div class="profile-links"><a class="profile-link" href="./Youtube/"><span class="profile-link-icon drago-avatar-icon"><img id="dragoProfileAvatar" alt="" src="" /></span><span><strong>YouTube</strong></span><span class="profile-chevron">›</span></a></div></section>'+
  '</div><div class="profile-column profile-column-spotify">'+spotifyProfilePanel()+
- '<section class="profile-section"><div class="section-head"><h2>Settings</h2></div><div class="profile-settings"><div class="profile-setting-row"><span><strong>Device sync</strong><small>'+(syncConfig?"Connected across devices":"Not connected")+'</small></span><button type="button" data-profile-action="connect">'+(syncConfig?"Manage":"Connect")+'</button></div><div class="profile-setting-row"><span><strong>Check for updates</strong><small>Current version v0.8.58</small></span><button type="button" data-profile-action="sync">Check</button></div></div></section>'+
+ '<section class="profile-section"><div class="section-head"><h2>Settings</h2></div><div class="profile-settings"><div class="profile-setting-row"><span><strong>Device sync</strong><small>'+(syncConfig?"Connected across devices":"Not connected")+'</small></span><button type="button" data-profile-action="connect">'+(syncConfig?"Manage":"Connect")+'</button></div><div class="profile-setting-row"><span><strong>Check for updates</strong><small>Current version v0.8.59</small></span><button type="button" data-profile-action="sync">Check</button></div></div></section>'+
  '</div></div>';
 }
 function mainQuestsPage(){const groups=[{name:"Appearance & Grooming",quests:[["skincare","Skincare routine"]]},{name:"Fitness & Health",quests:[["strength","Build muscle and strength"],["exercise","Build a consistent exercise routine"],["flexibility","Improve flexibility and mobility"],["posture","Improve posture"]]},{name:"Lifestyle",quests:[["sleep","Fix my sleep schedule"]]},{name:"Confidence",quests:[["role-model","Become someone people look up to"]]}];return groups.map(group=>'<section class="mainquest-category"><div class="mainquest-category-head"><h2>'+group.name+'</h2></div><div class="mainquest-grid">'+group.quests.map(([id,name])=>'<article class="mainquest-card mainquest-title-only"><h3>'+name+'</h3><button type="button" class="quest-action" data-open-progress="'+id+'">Track progress</button></article>').join("")+'</div></section>').join("")}
