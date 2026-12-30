@@ -1,4 +1,4 @@
-const CACHE="sidequest-2027-v254";
+const CACHE="sidequest-2027-v255";
 self.addEventListener("install",event=>event.waitUntil(self.skipWaiting()));
 self.addEventListener("activate",event=>event.waitUntil(
  caches.keys()
