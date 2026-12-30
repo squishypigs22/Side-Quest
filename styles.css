@@ -1062,3 +1062,174 @@ input,textarea,select{accent-color:var(--accent)}
 .spotify-track,.spotify-panel,.music-panel{border-radius:10px}
 .college-task,.assignment-task{box-shadow:none}
 @media(max-width:650px){.app{padding-left:14px;padding-right:14px}.topbar{margin-bottom:20px}.page-head{margin-bottom:18px}.metric{padding:11px}.bottom-nav{padding-left:6px;padding-right:6px}}
+
+
+/* v0.8.54 — shared alignment and responsive layout system */
+:root{
+ --content-width:1180px;
+ --page-gutter:clamp(18px,3.2vw,44px);
+ --section-gap:clamp(18px,2.2vw,28px);
+ --card-pad:clamp(14px,1.5vw,20px);
+}
+html{scroll-padding-top:76px}
+body{min-width:320px}
+.app{
+ width:100%;
+ max-width:1360px;
+ margin:0 auto;
+ padding-left:var(--page-gutter);
+ padding-right:var(--page-gutter);
+}
+.topbar{
+ width:100%;
+ max-width:var(--content-width);
+ margin:0 auto 26px;
+ min-width:0;
+}
+#view{
+ width:100%;
+ max-width:var(--content-width);
+ min-width:0;
+ margin:0 auto;
+}
+#view>*{min-width:0}
+#view .page-head{
+ width:100%;
+ max-width:none;
+ margin:0 0 var(--section-gap);
+}
+#view .tracker-shell,
+#view .college-shell,
+#view .personal-dashboard,
+#view .profile-layout{
+ width:100%;
+ max-width:var(--content-width);
+ margin-left:auto;
+ margin-right:auto;
+}
+#view .tracker-shell{padding-bottom:32px}
+#view .page-head,
+#view .tracker-heading,
+#view .tracker-detail-head,
+#view .college-section-intro{
+ text-align:left;
+}
+#view .tracker-heading,
+#view .tracker-detail-head{
+ align-items:center;
+}
+#view .tracker-detail-grid,
+#view .personal-dashboard-grid,
+#view .profile-layout,
+#view .college-dashboard-grid{
+ align-items:start;
+}
+#view .tracker-detail-grid>*,
+#view .personal-dashboard-grid>*,
+#view .profile-layout>*,
+#view .goal-map-section,
+#view .college-dashboard-grid>*{
+ min-width:0;
+}
+#view .goal-map,
+#view .overview-category-grid,
+#view .personal-dashboard-grid,
+#view .profile-layout,
+#view .tracker-detail-grid{
+ gap:var(--section-gap);
+}
+#view .goal-map-section,
+#view .tracker-form,
+#view .tracker-history,
+#view .personal-panel,
+#view .profile-section{
+ padding:var(--card-pad);
+}
+#view .section-head,
+#view .tracker-section-heading{
+ min-height:28px;
+ align-items:center;
+}
+#view .section-head>*,
+#view .tracker-section-heading>*{min-width:0}
+#view button,
+#view input,
+#view select,
+#view textarea{
+ max-width:100%;
+}
+#view input,
+#view select,
+#view textarea{min-width:0}
+#view img,
+#view video,
+#view canvas{max-width:100%}
+#view .tracker-form input:not([type=file]),
+#view .tracker-form textarea,
+#view .tracker-form select,
+#view .tracker-field-grid select,
+#view .personal-add-form input,
+#view .personal-add-form select,
+#view .personal-add-form textarea{
+ min-height:42px;
+}
+#view .tracker-form textarea,
+#view .personal-add-form textarea{min-height:84px}
+#view .tracker-primary,
+#view .tracker-answer,
+#view .drum-save-button{min-height:42px}
+#view .tracker-frequency-pill{align-self:flex-start}
+#view .tracker-history-item{grid-template-columns:minmax(72px,92px) minmax(0,1fr)}
+#view .tracker-history-content{overflow-wrap:anywhere}
+#view .tracker-history-content a{overflow-wrap:anywhere}
+#view .college-calendar-grid{width:100%}
+#view .college-calendar-day{min-width:0}
+#view .spotify-track,
+#view .cover-card,
+#view .posted-cover-card{min-width:0}
+#view .spotify-track-info{min-width:0}
+#view .spotify-track-title-row{min-width:0;flex-wrap:wrap}
+#view .bottom-nav{box-sizing:border-box}
+.bottom-nav{
+ left:50%;
+ right:auto;
+ width:min(720px,calc(100% - 32px));
+ transform:translateX(-50%);
+}
+@media(max-width:760px){
+ :root{--page-gutter:18px;--section-gap:16px;--card-pad:14px}
+ .app{padding-left:var(--page-gutter);padding-right:var(--page-gutter);padding-bottom:104px}
+ .topbar{height:58px;margin-bottom:20px}
+ #view .goal-map,
+ #view .overview-category-grid,
+ #view .personal-dashboard-grid,
+ #view .profile-layout,
+ #view .tracker-detail-grid{grid-template-columns:minmax(0,1fr)}
+ #view .tracker-heading,
+ #view .tracker-detail-head{gap:12px}
+ #view .tracker-heading-mark{flex-basis:46px;width:46px;height:46px}
+ #view .tracker-heading-mark svg{width:22px;height:22px}
+ #view .tracker-section-heading{align-items:flex-start}
+ #view .tracker-section-note{text-align:right}
+ .bottom-nav{bottom:0;width:100%;border-radius:0;left:0;transform:none}
+}
+@media(max-width:480px){
+ :root{--page-gutter:14px;--section-gap:14px;--card-pad:13px}
+ .app{padding-left:var(--page-gutter);padding-right:var(--page-gutter)}
+ .topbar{margin-bottom:17px}
+ .brand{font-size:16px}
+ .brand-mark{width:25px;height:25px}
+ .brand-version{font-size:9px}
+ #view .tracker-heading h1,
+ #view .tracker-detail-head h1{font-size:28px;letter-spacing:-.8px}
+ #view .tracker-detail-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #view .tracker-field-grid{grid-template-columns:minmax(0,1fr)}
+ #view .goal-map-branches{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #view .goal-map-node{min-width:0}
+ #view .tracker-history-item{grid-template-columns:68px minmax(0,1fr);gap:9px}
+}
+@media(min-width:761px){
+ #view .goal-map{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #view .tracker-detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #view .personal-dashboard-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
