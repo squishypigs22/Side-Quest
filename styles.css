@@ -1557,3 +1557,21 @@ hr { display:none!important; }
 .goal-progress-month small{font-size:11px;color:var(--muted)}
 .goal-progress-caption{font-size:12px;color:var(--muted);margin:12px 0 0}
 @media(max-width:600px){.goal-progress-panel{padding:15px}.goal-progress-chart{gap:7px}}
+
+
+/* v0.8.72 — calm home overview */
+.home-overview{max-width:920px;margin:0 auto;padding-bottom:24px}
+.home-overview .page-head{margin-bottom:24px}
+.home-today,.home-college{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:20px 22px;border-radius:16px;background:var(--surface);margin-bottom:12px}
+.home-today h2,.home-college h2{font-size:19px;letter-spacing:-.45px;margin:5px 0 3px}
+.home-today p,.home-college p{font-size:13px;color:var(--muted);margin:0}
+.home-today>button,.home-college>button{flex:0 0 auto;border:0;border-radius:9px;padding:10px 13px;background:var(--control-bg);color:var(--text);font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.home-area-section{margin-top:28px}
+.home-subtle{font-size:11px;color:var(--muted)}
+.home-area-list{display:grid;gap:7px}
+.home-area-row{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:15px 16px;border:0;border-radius:12px;background:var(--surface);color:var(--text);text-align:left;cursor:pointer}
+.home-area-row>span:first-child{display:grid;gap:4px}.home-area-row strong,.home-shortcuts strong{font-size:14px}.home-area-row small,.home-shortcuts small{font-size:12px;color:var(--muted)}
+.home-shortcuts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:24px}
+.home-shortcuts button{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;text-align:left;padding:15px;border:0;border-radius:12px;background:var(--surface);color:var(--text);cursor:pointer}
+.home-shortcuts small{grid-column:1}.home-shortcuts button>span{grid-column:2;grid-row:1/3;color:var(--muted)}
+@media(max-width:600px){.home-today,.home-college{align-items:flex-start;flex-direction:column;padding:17px}.home-today>button,.home-college>button{width:100%;text-align:center}.home-shortcuts{gap:8px}.home-shortcuts button{padding:13px}}
