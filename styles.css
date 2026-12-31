@@ -1543,3 +1543,17 @@ hr { display:none!important; }
 #view .calendar-screen .month-days .calendar-date-cell .calendar-dot.icon-skateboarding{background:var(--skate)!important}
 #view .calendar-screen .month-days .calendar-date-cell .calendar-dot-placeholder{background:transparent!important;}
 @media(max-width:650px){#view .calendar-screen .month-days .calendar-date-cell .calendar-dot-row{grid-template-columns:repeat(3,11px)!important;column-gap:3px!important;height:11px!important;bottom:4px!important}#view .calendar-screen .month-days .calendar-date-cell .calendar-dot,#view .calendar-screen .month-days .calendar-date-cell .calendar-dot-placeholder{width:11px!important;height:11px!important;min-width:11px!important;min-height:11px!important;max-width:11px!important;max-height:11px!important}}
+
+
+/* Goal progress history */
+.goal-progress-panel{margin:18px 0 22px;padding:18px 20px;border:1px solid var(--line);border-radius:18px;background:var(--surface)}
+.goal-progress-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.goal-progress-heading h2{font-size:20px;margin:4px 0 0}
+.goal-progress-chart{height:116px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;align-items:end}
+.goal-progress-month{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;min-width:0}
+.goal-progress-bar-wrap{height:76px;width:100%;display:flex;align-items:flex-end;justify-content:center}
+.goal-progress-bar{display:block;width:min(28px,70%);min-height:2px;border-radius:6px 6px 2px 2px;background:var(--accent);opacity:.85}
+.goal-progress-month strong{font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
+.goal-progress-month small{font-size:11px;color:var(--muted)}
+.goal-progress-caption{font-size:12px;color:var(--muted);margin:12px 0 0}
+@media(max-width:600px){.goal-progress-panel{padding:15px}.goal-progress-chart{gap:7px}}
