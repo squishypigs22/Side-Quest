@@ -340,10 +340,10 @@ function collegeDashboard(){
  const calendarDays=calendarMode==="week"?weekDates:Array.from({length:monthDays},(_,i)=>monthKey+"-"+String(i+1).padStart(2,"0"));
  const calendarHeading=calendarMode==="week"?weekTitle:monthTitle;
  const selectedDate=window.ds26CalendarSelected|| (monthKey===todayKey.slice(0,7)?todayKey:monthKey+"-01");
- const selectedEvents=calendarEvents.filter(e=>e.date===selectedDate).sort((a,b)=>(a.start||"").localeCompare(b.start||""));
+ const eventsByDate=new Map();calendarEvents.forEach(e=>{if(!eventsByDate.has(e.date))eventsByDate.set(e.date,[]);eventsByDate.get(e.date).push(e)});const selectedEvents=(eventsByDate.get(selectedDate)||[]).slice().sort((a,b)=>(a.start||"").localeCompare(b.start||""));
  const cells=[];
  if(calendarMode==="month")for(let i=0;i<firstOffset;i++)cells.push('<div class="college-calendar-empty"></div>');
- calendarDays.forEach(iso=>{const d=new Date(iso+"T12:00:00"),events=calendarEvents.filter(e=>e.date===iso),dots=events.map(e=>'<i class="calendar-dot '+e.kind+'"></i>').join("");
+ calendarDays.forEach(iso=>{const d=new Date(iso+"T12:00:00"),events=eventsByDate.get(iso)||[],dots=events.map(e=>'<i class="calendar-dot '+e.kind+'"></i>').join("");
   cells.push('<button type="button" data-college-date="'+iso+'" class="college-calendar-day '+(iso===todayKey?"is-today":"")+' '+(iso===selectedDate?"is-selected":"")+'"><span class="college-calendar-date">'+d.getDate()+'</span><span class="college-calendar-dots">'+dots+'</span></button>');
  });
  const selectedDateLabel=new Date(selectedDate+"T12:00:00").toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"});
@@ -594,7 +594,7 @@ function profilePage(){
  '</div></section>'+
  '<section class="profile-section"><div class="section-head"><h2>Creator stats</h2></div><div class="profile-links"><a class="profile-link" href="./Youtube/"><span class="profile-link-icon drago-avatar-icon"><img id="dragoProfileAvatar" alt="" src="" /></span><span><strong>YouTube</strong></span><span class="profile-chevron">›</span></a></div></section>'+
  '</div><div class="profile-column profile-column-spotify">'+spotifyProfilePanel()+
- '<section class="profile-section"><div class="section-head"><h2>Settings</h2></div><div class="profile-settings"><div class="profile-setting-row"><span><strong>Device sync</strong><small>'+(syncConfig?"Connected across devices":"Not connected")+'</small></span><button type="button" data-profile-action="connect">'+(syncConfig?"Manage":"Connect")+'</button></div><div class="profile-setting-row"><span><strong>Check for updates</strong><small>Current version v0.8.78</small></span><button type="button" data-profile-action="sync">Check</button></div></div></section>'+
+ '<section class="profile-section"><div class="section-head"><h2>Settings</h2></div><div class="profile-settings"><div class="profile-setting-row"><span><strong>Device sync</strong><small>'+(syncConfig?"Connected across devices":"Not connected")+'</small></span><button type="button" data-profile-action="connect">'+(syncConfig?"Manage":"Connect")+'</button></div><div class="profile-setting-row"><span><strong>Check for updates</strong><small>Current version v0.8.79</small></span><button type="button" data-profile-action="sync">Check</button></div></div></section>'+
  '</div></div>';
 }
 function mainQuestsPage(){const groups=[{name:"Appearance & Grooming",quests:[["skincare","Skincare routine"]]},{name:"Fitness & Health",quests:[["strength","Build muscle and strength"],["exercise","Build a consistent exercise routine"],["flexibility","Improve flexibility and mobility"],["posture","Improve posture"]]},{name:"Lifestyle",quests:[["sleep","Fix my sleep schedule"]]},{name:"Confidence",quests:[["role-model","Become someone people look up to"]]}];return groups.map(group=>'<section class="mainquest-category"><div class="mainquest-category-head"><h2>'+group.name+'</h2></div><div class="mainquest-grid">'+group.quests.map(([id,name])=>'<article class="mainquest-card mainquest-title-only"><h3>'+name+'</h3><button type="button" class="quest-action" data-open-progress="'+id+'">Track progress</button></article>').join("")+'</div></section>').join("")}
@@ -1117,7 +1117,7 @@ async function manualSync(){
  else toast("Update check complete. Sync is unavailable.");
 }
 $("syncBtn").addEventListener("click",manualSync);
-loadDS26().then(()=>{const view=$("view");view?.querySelector(".college-load-error")?.remove();if(page==="Overview")render();}).catch(e=>{console.error("DS26 schedule failed to load",e);const view=$("view");if(view&&page==="Overview")view.insertAdjacentHTML("afterbegin",'<div class="college-load-error" role="alert"><strong>College schedule could not load.</strong><span>Check your connection, then refresh the app. Your saved progress has not been changed.</span></div>')});
+loadDS26().then(()=>{const view=$("view");view?.querySelector(".college-load-error")?.remove();if(page==="College"||page==="Overview")render();}).catch(e=>{console.error("DS26 schedule failed to load",e);const view=$("view");if(view&&(page==="College"||page==="Overview"))view.insertAdjacentHTML("afterbegin",'<div class="college-load-error" role="alert"><strong>College schedule could not load.</strong><span>Check your connection, then refresh the app. Your saved progress has not been changed.</span></div>')});
 
 spotifySetupNativeCallback().finally(()=>spotifyHandleCallback()).finally(()=>{render();if(spotifyTokens())spotifyLoadAccount()});
 if(syncConfig){syncReady=true;syncPull()}
