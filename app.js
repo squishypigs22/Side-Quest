@@ -3,7 +3,7 @@
 "use strict";
 function appIcon(name){
  const skateboard='<svg class="sq-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.1 11.5h15.8c1.2 0 1.8.8 1.4 1.8l-.5 1.2c-.2.5-.7.8-1.2.8H4.4c-.5 0-1-.3-1.2-.8l-.5-1.2c-.4-1 .2-1.8 1.4-1.8Z"/><path d="M7 15.4v1.1m10-1.1v1.1"/><circle cx="7" cy="18.5" r="1.6"/><circle cx="17" cy="18.5" r="1.6"/></svg>';
- if(name==="skate"||name==="skating"||name==="tricks")return skateboard;
+ if(name==="skate"||name==="skating"||name==="skateboard"||name==="tricks")return skateboard;
  if(name==="music")return '<svg class="sq-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 17V5l11-2v12"/><path d="M9 8l11-2"/><ellipse cx="5.5" cy="18" rx="3.5" ry="2.5" transform="rotate(-18 5.5 18)"/><ellipse cx="16.5" cy="15" rx="3.5" ry="2.5" transform="rotate(-18 16.5 15)"/></svg>';
  const icons={
   mark:"shield-check",
