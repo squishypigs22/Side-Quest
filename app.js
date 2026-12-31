@@ -876,11 +876,11 @@ function musicLibraryPage(){
 function render(){
  document.body.dataset.theme="midnight";
  const labels=[["Home",appIcon("home"),"Overview"],["Music",appIcon("music"),"MusicLibrary"],["Covers",appIcon("guitar"),"Covers"],["Profile",appIcon("profile"),"Profile"]];
- const profileSection=["Track","Quests","SideQuests","Goals","Targets","Milestones","Tricks","Progress","ProgressCategory","StudioNotes","DrumRoadmap","GoalTracking"].includes(page);
+ const profileSection=["Track","Quests","SideQuests","Goals","Targets","Milestones","Tricks","Progress","ProgressCategory","StudioNotes","DrumRoadmap","GoalTracking","Goals2027"].includes(page);
  const questsSection=page==="Quests"||page==="SideQuests"||page==="Goals";
- $("bottomNav").innerHTML=labels.map(([name,icon,target])=>'<button data-page="'+target+'" class="'+((target==="Profile"&&(page==="Profile"||profileSection)||target==="Quests"&&questsSection||page===target)?"active":"")+'"><span>'+icon+'</span>'+name+'</button>').join("");
+ $("bottomNav").innerHTML=labels.map(([name,icon,target])=>'<button data-page="'+target+'" class="'+((target==="Profile"&&(page==="Profile"||profileSection)||target==="College"&&(page==="Overview"||page==="College")||target==="Quests"&&questsSection||page===target)?"active":"")+'"><span>'+icon+'</span>'+name+'</button>').join("");
  let content=page==="MusicLibrary"?musicLibraryPage():page==="Covers"?'<div class="page-head category-page-head cat-music"><h1>Covers</h1></div>'+coversPage():page==="Overview"?dashboard():page==="College"?collegeDashboard():page==="Track"?trackPage():page==="Calendar"?calendarPage():page==="Progress"?progressPage():page==="ProgressCategory"?progressCategoryPage():page==="Tricks"?tricksPage():page==="Quests"||page==="SideQuests"||page==="Goals"?questsPage():page==="Targets"?targetsPage():page==="StudioNotes"?studioNotesPage():page==="Goals2027"?goals2027Page():page==="GoalTracking"?goalTrackingPage():page==="DrumRoadmap"?drumRoadmapPage():page==="Profile"?profilePage():dashboard();
- if(profileSection)content='<button type="button" class="profile-back" data-page="'+(page==="ProgressCategory"?"Progress":page==="GoalTracking"?"Goals2027":"Profile")+'">← Back</button>'+content;
+ if(profileSection)content='<button type="button" class="profile-back" data-page="'+(page==="ProgressCategory"?"Progress":page==="GoalTracking"||page==="Goals2027"?"Profile":"Profile")+'">← Back</button>'+content;
  $("view").innerHTML=content;
  if(window.lucide?.createIcons)window.lucide.createIcons();
  if(page==="MusicLibrary"){if(spotifyTokens())spotifyLoadMusicPlaylist(musicActiveTab,true);else{const list=$("musicPlaylistTracks");if(list)list.innerHTML=''}}
