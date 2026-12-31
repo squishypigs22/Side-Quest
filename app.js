@@ -26,7 +26,17 @@ function appIcon(name){
   "moon-star":"moon-star",
   "mic-2":"mic-2",
   "chart-no-axes-combined":"chart-no-axes-combined",
-  sun:"sun"
+  sun:"sun",
+  scissors:"scissors",
+  smile:"smile",
+  "person-standing":"person-standing",
+  "stretch-horizontal":"stretch-horizontal",
+  "biceps-flexed":"biceps-flexed",
+  footprints:"footprints",
+  drum:"drum",
+  "sliders-horizontal":"sliders-horizontal",
+  "mic-2":"mic-2",
+  "moon-star":"moon-star"
  };
  return '<i class="sq-icon" data-lucide="'+(icons[name]||"circle")+'" aria-hidden="true"></i>';
 }
@@ -584,7 +594,7 @@ function profilePage(){
  '</div></section>'+
  '<section class="profile-section"><div class="section-head"><h2>Creator stats</h2></div><div class="profile-links"><a class="profile-link" href="./Youtube/"><span class="profile-link-icon drago-avatar-icon"><img id="dragoProfileAvatar" alt="" src="" /></span><span><strong>YouTube</strong></span><span class="profile-chevron">›</span></a></div></section>'+
  '</div><div class="profile-column profile-column-spotify">'+spotifyProfilePanel()+
- '<section class="profile-section"><div class="section-head"><h2>Settings</h2></div><div class="profile-settings"><div class="profile-setting-row"><span><strong>Device sync</strong><small>'+(syncConfig?"Connected across devices":"Not connected")+'</small></span><button type="button" data-profile-action="connect">'+(syncConfig?"Manage":"Connect")+'</button></div><div class="profile-setting-row"><span><strong>Check for updates</strong><small>Current version v0.8.77</small></span><button type="button" data-profile-action="sync">Check</button></div></div></section>'+
+ '<section class="profile-section"><div class="section-head"><h2>Settings</h2></div><div class="profile-settings"><div class="profile-setting-row"><span><strong>Device sync</strong><small>'+(syncConfig?"Connected across devices":"Not connected")+'</small></span><button type="button" data-profile-action="connect">'+(syncConfig?"Manage":"Connect")+'</button></div><div class="profile-setting-row"><span><strong>Check for updates</strong><small>Current version v0.8.78</small></span><button type="button" data-profile-action="sync">Check</button></div></div></section>'+
  '</div></div>';
 }
 function mainQuestsPage(){const groups=[{name:"Appearance & Grooming",quests:[["skincare","Skincare routine"]]},{name:"Fitness & Health",quests:[["strength","Build muscle and strength"],["exercise","Build a consistent exercise routine"],["flexibility","Improve flexibility and mobility"],["posture","Improve posture"]]},{name:"Lifestyle",quests:[["sleep","Fix my sleep schedule"]]},{name:"Confidence",quests:[["role-model","Become someone people look up to"]]}];return groups.map(group=>'<section class="mainquest-category"><div class="mainquest-category-head"><h2>'+group.name+'</h2></div><div class="mainquest-grid">'+group.quests.map(([id,name])=>'<article class="mainquest-card mainquest-title-only"><h3>'+name+'</h3><button type="button" class="quest-action" data-open-progress="'+id+'">Track progress</button></article>').join("")+'</div></section>').join("")}
