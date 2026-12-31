@@ -339,7 +339,27 @@ function collegeDashboard(){
  }
  return '<div class="college-shell"><div class="page-head"><div class="eyebrow">CONFETTI · DS26 · 2026-2027</div><h1>College</h1></div><nav class="college-tabs" aria-label="College sections">'+tabs.map(([id,label])=>'<button type="button" data-college-view="'+id+'" onclick="window.setCollegeTab(\''+id+'\')" class="'+(tab===id?"active":"")+'">'+label+'</button>').join("")+'</nav>'+body+'</div>';
 }
-function dashboard(){return collegeDashboard();
+function homeOverview(){
+ const daily=checkinStats("daily"),monthly=checkinStats("monthly");
+ const goalEntries=Object.entries(data.goalTracking||{}).flatMap(([id,items])=>(Array.isArray(items)?items:[]).map(item=>({...item,goalId:id}))).sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+ const latest=goalEntries[0];
+ const learnt=tricks.filter(t=>["Learnt (flat)","Learnt (rolling)","Learnt","Rolling"].includes(data.tricks[t])).length;
+ const collegeCount=ds26Ready?ds26Tasks.filter(t=>!!t[6]).length:0;
+ const collegeDone=ds26Ready?ds26Tasks.filter(t=>!!t[6]&&["submitted","done"].includes(data.collegeProgress?.[t[1]+"|"+t[0]])).length:0;
+ const next=ds26Ready?ds26Tasks.filter(t=>!!t[6]&&t[3]>=todayKey&&!["submitted","done"].includes(data.collegeProgress?.[t[1]+"|"+t[0]])).sort((a,b)=>a[3].localeCompare(b[3]))[0]:null;
+ const due=next?new Date(next[3]+"T12:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short"}):"No upcoming assignment";
+ const areas=[
+  ["Music","Drums, guitar and production","MusicLibrary"],
+  ["Skating",learnt+" of "+tricks.length+" tricks learnt","Tricks"],
+  ["2027 goals",latest?"Last update: "+(latest.goalId==="skate-progression"?"Skating":latest.goalId==="drum-technique"?"Drums":latest.goalId==="guitar-skills"?"Guitar":latest.goalId):"Your goals and latest progress","Goals2027"]
+ ];
+ return '<div class="home-overview"><header class="page-head"><h1>Home</h1><p>'+today.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"})+'</p></header>'+
+ '<section class="home-today"><div><span class="eyebrow">TODAY</span><h2>'+(daily.missing.length?daily.missing.length+" check-in"+(daily.missing.length===1?"":"s")+" left":"You’re up to date")+'</h2><p>'+(daily.missing.length?"A quick check-in is all that’s left.":"Your daily check-in is complete.")+'</p></div><button type="button" data-page="Track">'+(daily.missing.length?"Continue":"View check-in")+' <span aria-hidden="true">›</span></button></section>'+
+ '<section class="home-college"><div><span class="eyebrow">COLLEGE</span><h2>'+(next?escapeHtml(next[0].split(" - ").slice(1).join(" - ")):"Your college planner")+'</h2><p>'+(next?"Due "+due:collegeCount?collegeDone+" of "+collegeCount+" assignments completed":"Open your calendar and assignments")+'</p></div><button type="button" data-page="College">Open college <span aria-hidden="true">›</span></button></section>'+
+ '<section class="home-area-section"><div class="section-head"><h2>Your areas</h2><span class="home-subtle">Latest at a glance</span></div><div class="home-area-list">'+areas.map(([name,detail,target])=>'<button type="button" class="home-area-row" data-page="'+target+'"><span><strong>'+name+'</strong><small>'+escapeHtml(detail)+'</small></span><span class="profile-chevron">›</span></button>').join("")+'</div></section>'+
+ '<div class="home-shortcuts"><button type="button" data-page="Covers"><strong>Covers</strong><small>Recording projects</small><span>›</span></button><button type="button" data-page="Profile"><strong>More</strong><small>Settings and studio notes</small><span>›</span></button></div></div>';
+}
+function dashboard(){return homeOverview();
 
  const tasks=data.personalTasks||[],events=(data.personalEvents||[]).filter(x=>x.date>=todayKey).sort((a,b)=>(a.date||"").localeCompare(b.date||"")||(a.time||"").localeCompare(b.time||"")),projects=data.personalProjects||[],notes=(data.quickNotes||[]).slice().reverse();
  const open=tasks.filter(t=>!t.done).sort((a,b)=>(a.due||"9999").localeCompare(b.due||"9999")||(a.priority==="high"?-1:1)),done=tasks.filter(t=>t.done).length;
@@ -544,7 +564,7 @@ function profilePage(){
  '</div></section>'+
  '<section class="profile-section"><div class="section-head"><h2>Creator stats</h2></div><div class="profile-links"><a class="profile-link" href="./Youtube/"><span class="profile-link-icon drago-avatar-icon"><img id="dragoProfileAvatar" alt="" src="" /></span><span><strong>YouTube</strong></span><span class="profile-chevron">›</span></a></div></section>'+
  '</div><div class="profile-column profile-column-spotify">'+spotifyProfilePanel()+
- '<section class="profile-section"><div class="section-head"><h2>Settings</h2></div><div class="profile-settings"><div class="profile-setting-row"><span><strong>Device sync</strong><small>'+(syncConfig?"Connected across devices":"Not connected")+'</small></span><button type="button" data-profile-action="connect">'+(syncConfig?"Manage":"Connect")+'</button></div><div class="profile-setting-row"><span><strong>Check for updates</strong><small>Current version v0.8.71</small></span><button type="button" data-profile-action="sync">Check</button></div></div></section>'+
+ '<section class="profile-section"><div class="section-head"><h2>Settings</h2></div><div class="profile-settings"><div class="profile-setting-row"><span><strong>Device sync</strong><small>'+(syncConfig?"Connected across devices":"Not connected")+'</small></span><button type="button" data-profile-action="connect">'+(syncConfig?"Manage":"Connect")+'</button></div><div class="profile-setting-row"><span><strong>Check for updates</strong><small>Current version v0.8.72</small></span><button type="button" data-profile-action="sync">Check</button></div></div></section>'+
  '</div></div>';
 }
 function mainQuestsPage(){const groups=[{name:"Appearance & Grooming",quests:[["skincare","Skincare routine"]]},{name:"Fitness & Health",quests:[["strength","Build muscle and strength"],["exercise","Build a consistent exercise routine"],["flexibility","Improve flexibility and mobility"],["posture","Improve posture"]]},{name:"Lifestyle",quests:[["sleep","Fix my sleep schedule"]]},{name:"Confidence",quests:[["role-model","Become someone people look up to"]]}];return groups.map(group=>'<section class="mainquest-category"><div class="mainquest-category-head"><h2>'+group.name+'</h2></div><div class="mainquest-grid">'+group.quests.map(([id,name])=>'<article class="mainquest-card mainquest-title-only"><h3>'+name+'</h3><button type="button" class="quest-action" data-open-progress="'+id+'">Track progress</button></article>').join("")+'</div></section>').join("")}
@@ -855,11 +875,11 @@ function musicLibraryPage(){
 }
 function render(){
  document.body.dataset.theme="midnight";
- const labels=[["College",appIcon("home"),"Overview"],["Music",appIcon("music"),"MusicLibrary"],["Covers",appIcon("guitar"),"Covers"],["Profile",appIcon("profile"),"Profile"]];
+ const labels=[["Home",appIcon("home"),"Overview"],["Music",appIcon("music"),"MusicLibrary"],["Covers",appIcon("guitar"),"Covers"],["Profile",appIcon("profile"),"Profile"]];
  const profileSection=["Track","Quests","SideQuests","Goals","Targets","Milestones","Tricks","Progress","ProgressCategory","StudioNotes","DrumRoadmap","GoalTracking"].includes(page);
  const questsSection=page==="Quests"||page==="SideQuests"||page==="Goals";
  $("bottomNav").innerHTML=labels.map(([name,icon,target])=>'<button data-page="'+target+'" class="'+((target==="Profile"&&(page==="Profile"||profileSection)||target==="Quests"&&questsSection||page===target)?"active":"")+'"><span>'+icon+'</span>'+name+'</button>').join("");
- let content=page==="MusicLibrary"?musicLibraryPage():page==="Covers"?'<div class="page-head category-page-head cat-music"><h1>Covers</h1></div>'+coversPage():page==="Overview"?dashboard():page==="Track"?trackPage():page==="Calendar"?calendarPage():page==="Progress"?progressPage():page==="ProgressCategory"?progressCategoryPage():page==="Tricks"?tricksPage():page==="Quests"||page==="SideQuests"||page==="Goals"?questsPage():page==="Targets"?targetsPage():page==="StudioNotes"?studioNotesPage():page==="Goals2027"?goals2027Page():page==="GoalTracking"?goalTrackingPage():page==="DrumRoadmap"?drumRoadmapPage():page==="Profile"?profilePage():dashboard();
+ let content=page==="MusicLibrary"?musicLibraryPage():page==="Covers"?'<div class="page-head category-page-head cat-music"><h1>Covers</h1></div>'+coversPage():page==="Overview"?dashboard():page==="College"?collegeDashboard():page==="Track"?trackPage():page==="Calendar"?calendarPage():page==="Progress"?progressPage():page==="ProgressCategory"?progressCategoryPage():page==="Tricks"?tricksPage():page==="Quests"||page==="SideQuests"||page==="Goals"?questsPage():page==="Targets"?targetsPage():page==="StudioNotes"?studioNotesPage():page==="Goals2027"?goals2027Page():page==="GoalTracking"?goalTrackingPage():page==="DrumRoadmap"?drumRoadmapPage():page==="Profile"?profilePage():dashboard();
  if(profileSection)content='<button type="button" class="profile-back" data-page="'+(page==="ProgressCategory"?"Progress":page==="GoalTracking"?"Goals2027":"Profile")+'">← Back</button>'+content;
  $("view").innerHTML=content;
  if(window.lucide?.createIcons)window.lucide.createIcons();
