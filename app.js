@@ -56,27 +56,8 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const monthKey=(y,m)=>y+"-"+String(m+1).padStart(2,"0"),key=(y,m,d)=>y+"-"+String(m+1).padStart(2,"0")+"-"+String(d).padStart(2,"0");
 const today=new Date(),todayKey=key(today.getFullYear(),today.getMonth(),today.getDate());
-function strip2026Records(value){
- if(Array.isArray(value))return value.filter(item=>{
-  if(typeof item==="string"&&/^2026(?:-|$)/.test(item))return false;
-  if(item&&typeof item==="object"&&!Array.isArray(item)){
-   return !Object.entries(item).some(([k,v])=>/^(date|createdAt|updatedAt|recordedAt|timestamp)$/i.test(k)&&typeof v==="string"&&/^2026(?:-|$)/.test(v));
-  }
-  return true;
- }).map(strip2026Records);
- if(value&&typeof value==="object"){
-  const out={};
-  for(const [k,v] of Object.entries(value)){
-   if(/^2026(?:-|$)/.test(k))continue;
-   if(/^(date|createdAt|updatedAt|recordedAt|timestamp)$/i.test(k)&&typeof v==="string"&&/^2026(?:-|$)/.test(v))continue;
-   out[k]=strip2026Records(v);
-  }
-  return out;
- }
- return value;
-}
 let data={},storageRecoveryNeeded=false;try{const stored=localStorage.getItem("sq27");data=stored?JSON.parse(stored)||{}:{}}catch(e){storageRecoveryNeeded=true;data={};try{const raw=localStorage.getItem("sq27");if(raw&&!localStorage.getItem("sq27_recovery_backup"))localStorage.setItem("sq27_recovery_backup",raw)}catch(_){}}
-data=strip2026Records(data);if(typeof data.startedMonth==="string"&&data.startedMonth.startsWith("2026"))data.startedMonth="2027-01";try{localStorage.removeItem("sq27_recovery_backup")}catch(_){}try{localStorage.setItem("sq27",JSON.stringify(data))}catch(_){}\ndata.activityDays=data.activityDays||{};data.tricks=data.tricks||{};data.targets=data.targets||{};data.sideQuests=Array.isArray(data.sideQuests)?data.sideQuests:[];delete data.questClaims;delete data.sideQuestClaims;data.startedMonth=data.startedMonth||monthKey(today.getFullYear(),today.getMonth());
+data.activityDays=data.activityDays||{};data.tricks=data.tricks||{};data.targets=data.targets||{};data.sideQuests=Array.isArray(data.sideQuests)?data.sideQuests:[];delete data.questClaims;delete data.sideQuestClaims;data.startedMonth=data.startedMonth||monthKey(today.getFullYear(),today.getMonth());
 data.mainQuestProgress=data.mainQuestProgress||{};data.questLogs=data.questLogs||{};data.questPhotos=data.questPhotos||{};data.strengthLogs=data.strengthLogs||[];data.sleepLogs=data.sleepLogs||{};data.questEvidence=data.questEvidence||[];data.profile=data.profile||{};data.dailyCheckins=data.dailyCheckins||{};data.monthlyCheckins=data.monthlyCheckins||{};
 const spotifyPlaylistPrefsKey="sq27_spotify_playlists";
 function restoreSpotifyPlaylistPrefs(target=data){
@@ -105,10 +86,10 @@ async function syncRequest(action,extra={},config=syncConfig){
 }
 function normalizeAppData(source){
  if(!source||typeof source!=="object"||Array.isArray(source))throw new Error("Invalid sync data");
- let d={...source};
+ const d={...source};
  ["activityDays","tricks","targets","mainQuestProgress","questLogs","questPhotos","sleepLogs","profile","dailyCheckins","monthlyCheckins"].forEach(k=>{if(!d[k]||typeof d[k]!=="object"||Array.isArray(d[k]))d[k]={}});
  ["sideQuests","strengthLogs","questEvidence","personalTasks","personalEvents","personalProjects","quickNotes","musicSongs","coverProjects"].forEach(k=>{if(!Array.isArray(d[k]))d[k]=[]});
- d=strip2026Records(d);d.startedMonth=typeof d.startedMonth==="string"&&!d.startedMonth.startsWith("2026")?d.startedMonth:monthKey(today.getFullYear(),today.getMonth());return d;
+ d.startedMonth=typeof d.startedMonth==="string"?d.startedMonth:monthKey(today.getFullYear(),today.getMonth());return d;
 }
 function mergeProgress(cloud,local){
  const merged={...(cloud||{}),...(local||{})};
@@ -127,7 +108,7 @@ function mergeProgress(cloud,local){
  return normalizeAppData(merged);
 }
 async function syncPush(){
- if(!syncConfig||!syncReady||syncBusy||!navigator.onLine)return false;data=strip2026Records(data);if(typeof data.startedMonth==="string"&&data.startedMonth.startsWith("2026"))data.startedMonth="2027-01";syncBusy=true;const snapshot=JSON.stringify(data);
+ if(!syncConfig||!syncReady||syncBusy||!navigator.onLine)return false;syncBusy=true;const snapshot=JSON.stringify(data);
  try{await syncRequest("save",{data:JSON.parse(snapshot)});if(JSON.stringify(data)===snapshot){syncDirty=false;try{localStorage.removeItem("sq27_sync_dirty")}catch(_){}}else{syncDirty=true;try{localStorage.setItem("sq27_sync_dirty","1")}catch(_){}}return true}
  catch(e){syncDirty=true;try{localStorage.setItem("sq27_sync_dirty","1")}catch(_){}return false}finally{syncBusy=false}
 }
@@ -146,7 +127,7 @@ async function syncPull(){
  finally{syncBusy=false}
 }
 function save(){
- try{data=strip2026Records(data);if(typeof data.startedMonth==="string"&&data.startedMonth.startsWith("2026"))data.startedMonth="2027-01";if(storageRecoveryNeeded){const raw=localStorage.getItem("sq27");if(raw&&!localStorage.getItem("sq27_recovery_backup"))localStorage.setItem("sq27_recovery_backup",raw);storageRecoveryNeeded=false}
+ try{if(storageRecoveryNeeded){const raw=localStorage.getItem("sq27");if(raw&&!localStorage.getItem("sq27_recovery_backup"))localStorage.setItem("sq27_recovery_backup",raw);storageRecoveryNeeded=false}
  localStorage.setItem("sq27",JSON.stringify(data));scheduleSync();return true}
  catch(e){toast("Couldn’t save your changes. Your device storage may be full.");return false}
 }
@@ -444,7 +425,7 @@ function monthCard(y,m){
 function calendarPage(){
  const displayMonth=viewYear===today.getFullYear()?today.getMonth():0;
  const months=showAllMonths?Array.from({length:12},(_,m)=>monthCard(viewYear,m)).join(""):monthCard(viewYear,displayMonth);
- return '<div class="calendar-screen '+(showAllMonths?"all-months":"current-month-view")+'"><div class="page-head"><h1>Calendar</h1></div><div class="year-nav"><button data-year="-1" aria-label="Previous year" '+(viewYear<=2027?"disabled":"")+'>‹</button><strong>'+viewYear+'</strong><button data-year="1" aria-label="Next year" '+(viewYear>=today.getFullYear()?"disabled":"") +'>›</button><button class="quiet-btn" data-toggle-months>'+(showAllMonths?"Current month":"View all")+'</button></div><div class="months-grid '+(showAllMonths?"all-months":"current-month")+'">'+months+'</div>';
+ return '<div class="calendar-screen '+(showAllMonths?"all-months":"current-month-view")+'"><div class="page-head"><h1>Calendar</h1></div><div class="year-nav"><button data-year="-1" aria-label="Previous year" '+(viewYear<=2026?"disabled":"")+'>‹</button><strong>'+viewYear+'</strong><button data-year="1" aria-label="Next year" '+(viewYear>=today.getFullYear()?"disabled":"") +'>›</button><button class="quiet-btn" data-toggle-months>'+(showAllMonths?"Current month":"View all")+'</button></div><div class="months-grid '+(showAllMonths?"all-months":"current-month")+'">'+months+'</div>';
 }
 function openModal(date){
  const rows=A.map(a=>{
@@ -555,16 +536,16 @@ const goals2027=[
 ];
 function goals2027Page(){
  const daily=Object.entries(data.dailyCheckins||{}).sort((a,b)=>a[0].localeCompare(b[0]));
- const firstMonth=Math.max(0,today.getMonth()-5);const months=Array.from({length:today.getMonth()-firstMonth+1},(_,i)=>{const d=new Date(today.getFullYear(),firstMonth+i,1);return {key:monthKey(d.getFullYear(),d.getMonth()),label:d.toLocaleDateString(undefined,{month:"short"})}});
+ const months=Array.from({length:6},(_,i)=>{const d=new Date(today.getFullYear(),today.getMonth()-5+i,1);return {key:monthKey(d.getFullYear(),d.getMonth()),label:d.toLocaleDateString(undefined,{month:"short"})}});
  const habitSeries=[{id:"drums",name:"Drums"},{id:"guitar",name:"Guitar"},{id:"skincare",name:"Skincare"}];
  const habitCharts=habitSeries.map(series=>{const values=months.map(m=>{const days=daily.filter(([date,r])=>date.startsWith(m.key)&&r.answers?.[series.id]==="yes").length;return days});const max=Math.max(1,...values);return '<div class="goal-chart-row"><div class="goal-chart-title">'+series.name+'</div><div class="goal-chart-bars">'+values.map((v,i)=>'<div class="goal-chart-column"><div class="goal-chart-track"><span style="height:'+Math.round(v/max*100)+'%"></span></div><small>'+months[i].label+'</small></div>').join("")+'</div><div class="goal-chart-foot">Yes check-ins per month</div></div>'}).join("");
  const sleepValues=months.map(m=>{const relevant=daily.filter(([date,r])=>date.startsWith(m.key)&&r.answers?.["sleep-before-midnight"]!==undefined&&r.answers?.["wake-before-ten"]!==undefined);return relevant.length?Math.round(relevant.filter(([,r])=>r.answers["sleep-before-midnight"]==="yes"&&r.answers["wake-before-ten"]==="yes").length/relevant.length*100):null});
  const sleepChart='<section class="goal-chart-card"><div class="section-head"><h2>Sleep routine</h2><small>Both targets met</small></div><div class="goal-line-chart">'+sleepValues.map((v,i)=>'<div class="goal-line-point"><strong>'+(v===null?"—":v+"%")+'</strong><span class="goal-line-track"><i style="height:'+(v===null?0:v)+'%"></i></span><small>'+months[i].label+'</small></div>').join("")+'</div></section>';
- const drumEntries=Object.entries(data.drumAssessments||{}).filter(([k,v])=>k.startsWith("2027-")&&Number(v.singles)>0).sort((a,b)=>a[0].localeCompare(b[0])).slice(-6);
+ const drumEntries=Object.entries(data.drumAssessments||{}).filter(([k,v])=>Number(v.singles)>0).sort((a,b)=>a[0].localeCompare(b[0])).slice(-6);
  const drumChart=drumEntries.length?'<section class="goal-chart-card"><div class="section-head"><h2>Drumming speed</h2><small>Single strokes · BPM</small></div><div class="goal-bpm-chart">'+drumEntries.map(([k,v])=>'<div class="goal-bpm-column"><strong>'+Number(v.singles)+'</strong><span><i style="height:'+Math.max(5,Math.min(100,Number(v.singles)/220*100))+'%"></i></span><small>'+escapeHtml(k.slice(5))+'</small></div>').join("")+'</div></section>':'<section class="goal-chart-card"><div class="section-head"><h2>Drumming speed</h2><small>Single strokes · BPM</small></div><p class="goal-chart-empty">Your monthly BPM assessments will appear here.</p></section>';
  const latestRecord=id=>{const a=Array.isArray(data.goalTracking?.[id])?data.goalTracking[id]:[];return a[a.length-1]};
  const progressNotes=[["Skateboarding","skate-progression"],["Music production","production"],["Live gigs","gigs"]].map(([name,id])=>{const r=latestRecord(id);return '<div class="goal-latest-row"><strong>'+name+'</strong><span>'+(r?escapeHtml(r.summary||r.note||r.date||"Updated"):"No update yet")+'</span></div>'}).join("");
- return '<div class="tracker-shell"><div class="page-head"><div class="eyebrow">2027 GOALS</div><h1>Progress</h1></div><div class="goal-charts-grid"><section class="goal-chart-card goal-chart-wide"><div class="section-head"><h2>Practice & habits</h2><small>2027 so far</small></div>'+habitCharts+'</section>'+sleepChart+drumChart+'</div><section class="goal-chart-card goal-latest-section"><div class="section-head"><h2>Latest updates</h2></div>'+progressNotes+'</section></div>';
+ return '<div class="tracker-shell"><div class="page-head"><div class="eyebrow">2027 GOALS</div><h1>Progress</h1></div><div class="goal-charts-grid"><section class="goal-chart-card goal-chart-wide"><div class="section-head"><h2>Practice & habits</h2><small>Last six months</small></div>'+habitCharts+'</section>'+sleepChart+drumChart+'</div><section class="goal-chart-card goal-latest-section"><div class="section-head"><h2>Latest updates</h2></div>'+progressNotes+'</section></div>';
 }
 function goalTrackingPage(){
  const goals={hair:{name:"Hair",frequency:"Every 3 months",kind:"photo",prompt:"Take a current photo of your hair.",hint:"A dated photo gives you a clear visual record over time."},skin:{name:"Skin",frequency:"Daily",kind:"yesno",prompt:"Did you do your skincare today?"},posture:{name:"Posture",frequency:"Monthly",kind:"photo",prompt:"Take a posture assessment photo.",hint:"Use a similar angle each month to make comparisons useful."},flexibility:{name:"Flexibility",frequency:"Monthly",kind:"photo",prompt:"Take a flexibility assessment photo.",hint:"Record a comfortable, repeatable position. Never force a stretch."},muscle:{name:"Muscle and strength",frequency:"Monthly",kind:"photo",prompt:"Add a monthly progress photo.",hint:"Use photos as a personal record, alongside how your strength and skills develop."},"skate-progression":{name:"Skateboarding progression",frequency:"Monthly",kind:"skate",prompt:"What changed in your skating this month?"},"drum-technique":{name:"Drumming",frequency:"Daily",kind:"yesno",prompt:"Did you practise drums today?"},"guitar-skills":{name:"Guitar",frequency:"Daily",kind:"yesno",prompt:"Did you practise guitar today?"},production:{name:"Music production",frequency:"Monthly",kind:"submission",prompt:"Add a track to your production history.",noun:"Track"},gigs:{name:"Live gigs",frequency:"Whenever you play",kind:"gig",prompt:"Add a performance to your gig history."},sleep:{name:"Sleep",frequency:"Daily · morning",kind:"sleep",prompt:"Record your sleep routine from last night."}};
@@ -1074,7 +1055,7 @@ document.addEventListener("click",async e=>{
  const date=e.target.closest("[data-date]");if(date&&!date.disabled){openModal(date.dataset.date);return}
  const toggle=e.target.closest("[data-toggle-months]");if(toggle){showAllMonths=!showAllMonths;render();return}
  const tf=e.target.closest("[data-trick-filter]");if(tf){trickFilter=tf.dataset.trickFilter;render();return}
- const y=e.target.closest("[data-year]");if(y){viewYear=Math.max(2027,Math.min(today.getFullYear(),viewYear+Number(y.dataset.year)));showAllMonths=false;render()}
+ const y=e.target.closest("[data-year]");if(y){viewYear=Math.max(2026,Math.min(today.getFullYear(),viewYear+Number(y.dataset.year)));showAllMonths=false;render()}
 });
 document.addEventListener("change",e=>{
  const goal=e.target.closest("[data-2027-goal]");if(goal){data.goalProgress=data.goalProgress||{};if(goal.value==="Not started")delete data.goalProgress[goal.dataset["2027Goal"]];else data.goalProgress[goal.dataset["2027Goal"]]=goal.value;save();render();toast("Goal progress saved");return}
