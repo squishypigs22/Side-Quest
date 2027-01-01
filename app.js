@@ -105,7 +105,7 @@ async function syncRequest(action,extra={},config=syncConfig){
 }
 function normalizeAppData(source){
  if(!source||typeof source!=="object"||Array.isArray(source))throw new Error("Invalid sync data");
- const d={...source};
+ let d={...source};
  ["activityDays","tricks","targets","mainQuestProgress","questLogs","questPhotos","sleepLogs","profile","dailyCheckins","monthlyCheckins"].forEach(k=>{if(!d[k]||typeof d[k]!=="object"||Array.isArray(d[k]))d[k]={}});
  ["sideQuests","strengthLogs","questEvidence","personalTasks","personalEvents","personalProjects","quickNotes","musicSongs","coverProjects"].forEach(k=>{if(!Array.isArray(d[k]))d[k]=[]});
  d=strip2026Records(d);d.startedMonth=typeof d.startedMonth==="string"&&!d.startedMonth.startsWith("2026")?d.startedMonth:monthKey(today.getFullYear(),today.getMonth());return d;
@@ -127,7 +127,7 @@ function mergeProgress(cloud,local){
  return normalizeAppData(merged);
 }
 async function syncPush(){
- if(!syncConfig||!syncReady||syncBusy||!navigator.onLine)return false;syncBusy=true;const snapshot=JSON.stringify(data);
+ if(!syncConfig||!syncReady||syncBusy||!navigator.onLine)return false;data=strip2026Records(data);if(typeof data.startedMonth==="string"&&data.startedMonth.startsWith("2026"))data.startedMonth="2027-01";syncBusy=true;const snapshot=JSON.stringify(data);
  try{await syncRequest("save",{data:JSON.parse(snapshot)});if(JSON.stringify(data)===snapshot){syncDirty=false;try{localStorage.removeItem("sq27_sync_dirty")}catch(_){}}else{syncDirty=true;try{localStorage.setItem("sq27_sync_dirty","1")}catch(_){}}return true}
  catch(e){syncDirty=true;try{localStorage.setItem("sq27_sync_dirty","1")}catch(_){}return false}finally{syncBusy=false}
 }
@@ -146,7 +146,7 @@ async function syncPull(){
  finally{syncBusy=false}
 }
 function save(){
- try{if(storageRecoveryNeeded){const raw=localStorage.getItem("sq27");if(raw&&!localStorage.getItem("sq27_recovery_backup"))localStorage.setItem("sq27_recovery_backup",raw);storageRecoveryNeeded=false}
+ try{data=strip2026Records(data);if(typeof data.startedMonth==="string"&&data.startedMonth.startsWith("2026"))data.startedMonth="2027-01";if(storageRecoveryNeeded){const raw=localStorage.getItem("sq27");if(raw&&!localStorage.getItem("sq27_recovery_backup"))localStorage.setItem("sq27_recovery_backup",raw);storageRecoveryNeeded=false}
  localStorage.setItem("sq27",JSON.stringify(data));scheduleSync();return true}
  catch(e){toast("Couldn’t save your changes. Your device storage may be full.");return false}
 }
